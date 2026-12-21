@@ -3,16 +3,28 @@ import type { Mode, Status } from './shared.ts'
 /** The name people see. */
 export const appName = 'Miunit Awake'
 
-export const modeText: Record<Mode, { name: string; description: string }> = {
-  off: { name: 'Off', description: 'Let the computer sleep by its own settings.' },
+/** `tag` names the situation a mode is for, so people can choose without reading further. */
+export const modeText: Record<Mode, { name: string; tag: string; description: string }> = {
+  off: {
+    name: 'Off',
+    tag: 'Follows system',
+    description: 'Let the computer sleep by its own settings.',
+  },
   agent: {
     name: 'While agents work',
-    description: 'Stay awake while an AI agent on this computer is working, then let it sleep.',
+    tag: 'Balanced',
+    description:
+      'Stay awake while an AI agent on this computer is working, then let it sleep to save power.',
   },
-  on: { name: 'Always', description: `Stay awake whenever ${appName} is running.` },
+  on: {
+    name: 'Always',
+    tag: 'For remote access',
+    description: `Stay awake whenever ${appName} is running, so you can reach this computer from your phone or another device, like a personal server.`,
+  },
   screen: {
     name: 'Always, screen on',
-    description: 'Keep the display on for Computer Use. The agent needs an unlocked screen.',
+    tag: 'For Computer Use',
+    description: 'Keep the display on for agents that use the screen. It has to stay unlocked.',
   },
 }
 

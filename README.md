@@ -9,12 +9,12 @@ installed.
 
 ## Modes
 
-| Mode                        | What it does                                                                 |
-| --------------------------- | ---------------------------------------------------------------------------- |
-| Off                         | The computer sleeps by its own settings.                                     |
-| While agents work (default) | Stays awake while an agent is in the middle of a turn.                       |
-| Always                      | Stays awake as long as the app runs. The screen can still turn off and lock. |
-| Always, screen on           | Also keeps the display on, for agents that use the screen.                   |
+| Mode                        | Best for                              | What it does                                                                 |
+| --------------------------- | ------------------------------------- | ---------------------------------------------------------------------------- |
+| Off                         | Following the system                  | The computer sleeps by its own settings.                                     |
+| While agents work (default) | A balance of work and power           | Stays awake while an agent is in the middle of a turn.                       |
+| Always                      | Remote access, like a personal server | Stays awake as long as the app runs. The screen can still turn off and lock. |
+| Always, screen on           | Computer Use                          | Also keeps the display on, for agents that use the screen.                   |
 
 Closing the window leaves the app in the menu bar or system tray. Quitting it releases the system
 request. It never changes the system's power settings.

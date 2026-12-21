@@ -171,7 +171,7 @@ export function App() {
 
 function ModeCard(props: { mode: Mode; selected: boolean; onSelect(): void }) {
   const [Icon, color] = icons[props.mode]
-  const { name, description } = modeText[props.mode]
+  const { name, tag, description } = modeText[props.mode]
   return (
     <label
       className={cn(
@@ -183,18 +183,21 @@ function ModeCard(props: { mode: Mode; selected: boolean; onSelect(): void }) {
         type="radio"
         name="mode"
         aria-label={name}
-        aria-description={description}
+        aria-description={`${tag}. ${description}`}
         className="absolute top-2 right-2 size-3.5 accent-accent outline-none"
         checked={props.selected}
         onChange={props.onSelect}
       />
       <Icon aria-hidden className={cn('mb-0.5 size-5', color)} />
       <span className="font-semibold">{name}</span>
-      {props.mode === 'agent' && (
-        <span className="rounded-md bg-accent/10 px-1.5 py-0.5 text-[10px] leading-3 font-medium text-accent-strong">
-          Recommended
-        </span>
-      )}
+      <span
+        className={cn(
+          'rounded-md px-1.5 py-0.5 text-[10px] leading-3 font-medium',
+          props.selected ? 'bg-accent/10 text-accent-strong' : 'bg-muted text-muted-foreground',
+        )}
+      >
+        {tag}
+      </span>
     </label>
   )
 }
