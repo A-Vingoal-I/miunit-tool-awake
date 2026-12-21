@@ -4,8 +4,11 @@ import {
   ChevronRight,
   Coffee,
   Info,
+  Languages,
   LockKeyhole,
   MoonStar,
+  PanelTop,
+  Power,
   Sun,
   TriangleAlert,
   X,
@@ -98,8 +101,33 @@ export function App() {
             )}
           </p>
         </div>
+        <div className="no-drag flex items-center self-start">
+          <Languages aria-hidden className="size-3.5 text-muted-foreground" />
+          <select
+            aria-label={t('language')}
+            title={t('language')}
+            className="field-sizing-content h-7 cursor-pointer rounded-md px-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            value={status.languageChoice}
+            onChange={(event) =>
+              attempt(
+                api.setLanguage(event.target.value as Status['languageChoice']).then(setStatus),
+                t('saveError'),
+              )
+            }
+          >
+            <option value="system">
+              {t('languageSystem', { language: languages[status.systemLanguage].name })}
+            </option>
+            {(Object.keys(languages) as Language[]).map((id) => (
+              <option key={id} value={id}>
+                {languages[id].name}
+              </option>
+            ))}
+          </select>
+        </div>
         <Button
           aria-label={t('close')}
+          title={t('close')}
           className="size-7 self-start rounded-full"
           onClick={api.hide}
         >
@@ -147,31 +175,7 @@ export function App() {
         <Comparison t={t} />
       </main>
       <footer className="flex items-center gap-2 px-5 py-3 text-xs text-muted-foreground">
-        <span className="flex-1">
-          {t(platform === 'darwin' ? 'staysOpenMac' : 'staysOpenOther')}
-        </span>
-        <select
-          aria-label={t('language')}
-          title={t('language')}
-          className="min-h-8 rounded-md border border-border bg-popover px-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-          value={status.languageChoice}
-          onChange={(event) =>
-            attempt(
-              api.setLanguage(event.target.value as Status['languageChoice']).then(setStatus),
-              t('saveError'),
-            )
-          }
-        >
-          <option value="system">
-            {t('languageSystem', { language: languages[status.systemLanguage].name })}
-          </option>
-          {(Object.keys(languages) as Language[]).map((id) => (
-            <option key={id} value={id}>
-              {languages[id].name}
-            </option>
-          ))}
-        </select>
-        <span className="whitespace-nowrap">
+        <span className="flex-1 whitespace-nowrap">
           {t('by')}
           <Button
             variant="link"
@@ -183,8 +187,13 @@ export function App() {
             Miunit
           </Button>
         </span>
-        <Button variant="outline" className="text-xs" onClick={api.quit}>
+        <Button variant="outline" onClick={api.quit}>
+          <Power aria-hidden />
           {t('quit')}
+        </Button>
+        <Button variant="primary" onClick={api.hide}>
+          <PanelTop aria-hidden className={platform === 'darwin' ? '' : 'rotate-180'} />
+          {t(platform === 'darwin' ? 'keepRunningMac' : 'keepRunningOther')}
         </Button>
       </footer>
     </div>

@@ -5,6 +5,7 @@ import { twMerge } from 'tailwind-merge'
 export const cn = (...values: ClassValue[]) => twMerge(clsx(values))
 
 const variants = {
+  primary: 'min-h-8 bg-accent px-3 text-white hover:brightness-110 dark:text-[#061a2e]',
   outline: 'min-h-8 border border-border bg-popover px-3 hover:bg-muted',
   ghost: 'hover:bg-muted hover:text-foreground',
   link: 'px-1 text-accent-strong underline-offset-4 hover:underline',
