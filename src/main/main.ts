@@ -192,6 +192,8 @@ else {
     .whenReady()
     .then(async () => {
       app.setAppUserModelId('com.miunit.awake')
+      // A packaged Mac app has this icon already.
+      if (!app.isPackaged) app.dock?.setIcon(asset('icon.png'))
       watcher = new AgentWatcher(app.getPath('home'), process.env)
       loadMode()
       registerCalls()
