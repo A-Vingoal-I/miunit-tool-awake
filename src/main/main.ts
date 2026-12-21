@@ -15,7 +15,7 @@ import { execFile } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { modes, type Mode, type Status } from '../shared.ts'
-import { appName, modeText, statusText } from '../text.ts'
+import { appName, isLanguage, matchLanguage, modeText, statusText, translator } from '../text.ts'
 import { AgentWatcher } from './agents.ts'
 import { Power } from './power.ts'
 
@@ -25,6 +25,7 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json')
 const asset = (name: string) => path.join(__dirname, '../assets', name)
 
 let mode: Mode = 'agent'
+let languageChoice: Status['languageChoice'] = 'system'
 let agents: string[] = []
 let active = false
 let window: BrowserWindow | undefined
@@ -34,28 +35,37 @@ let watcher: AgentWatcher
 const power = new Power(powerSaveBlocker)
 
 const isMode = (value: unknown): value is Mode => modes.includes(value as Mode)
+const systemLanguage = () => matchLanguage(app.getPreferredSystemLanguages()[0])
+const language = () => (languageChoice === 'system' ? systemLanguage() : languageChoice)
 const status = (): Status => ({
   mode,
   active,
   agents,
   onBattery: powerMonitor.isOnBatteryPower(),
   platform: process.platform,
+  language: language(),
+  languageChoice,
+  systemLanguage: systemLanguage(),
 })
 
-function loadMode() {
+function loadSettings() {
   try {
-    const saved: unknown = JSON.parse(readFileSync(settingsFile(), 'utf8')).mode
-    if (isMode(saved)) mode = saved
+    const saved = JSON.parse(readFileSync(settingsFile(), 'utf8'))
+    if (isMode(saved.mode)) mode = saved.mode
+    if (isLanguage(saved.language)) languageChoice = saved.language
   } catch {
-    // First start, or a file that cannot be read: keep the default.
+    // First start, or a file that cannot be read: keep the defaults.
   }
 }
+const save = (change: { mode?: Mode; language?: Status['languageChoice'] }) =>
+  writeFileSync(settingsFile(), JSON.stringify({ mode, language: languageChoice, ...change }))
 
 function update() {
   active = power.apply(mode, agents.length > 0)
   const current = status()
   window?.webContents.send('status', current)
   if (!tray) return
+  const t = translator(current.language)
   const name = `tray-${active ? 'awake' : 'idle'}${mac ? 'Template' : ''}.png`
   tray.setImage(nativeImage.createFromPath(asset(name)))
   tray.setToolTip(`${appName}: ${statusText(current)}`)
@@ -64,14 +74,14 @@ function update() {
       { label: statusText(current), enabled: false },
       { type: 'separator' },
       ...modes.map((item) => ({
-        label: modeText[item].name,
+        label: modeText(t, item).name,
         type: 'radio' as const,
         checked: item === mode,
         click: () => void setMode(item),
       })),
       { type: 'separator' },
-      { label: `Open ${appName}`, click: open },
-      { label: `Quit ${appName}`, click: () => app.quit() },
+      { label: t('open'), click: open },
+      { label: t('quit'), click: () => app.quit() },
     ]),
   )
 }
@@ -91,7 +101,7 @@ function check() {
 }
 
 async function setMode(next: Mode) {
-  writeFileSync(settingsFile(), JSON.stringify({ mode: next }))
+  save({ mode: next })
   mode = next
   agents = []
   // Look before showing the mode, so a working agent never sees a gap.
@@ -99,6 +109,13 @@ async function setMode(next: Mode) {
     await checking
     await check()
   }
+  update()
+  return status()
+}
+
+function setLanguage(next: Status['languageChoice']) {
+  save({ language: next })
+  languageChoice = next
   update()
   return status()
 }
@@ -157,6 +174,10 @@ function registerCalls() {
     if (!isMode(value)) throw new Error('Unknown mode')
     return setMode(value)
   })
+  ipcMain.handle('set-language', (_event, value: unknown) => {
+    if (value !== 'system' && !isLanguage(value)) throw new Error('Unknown language')
+    return setLanguage(value)
+  })
   ipcMain.handle('lock-screen', lockScreen)
   ipcMain.on('fit', (_event, height: unknown) => {
     if (!window || typeof height !== 'number' || !Number.isFinite(height)) return
@@ -195,7 +216,7 @@ else {
       // A packaged Mac app has this icon already.
       if (!app.isPackaged) app.dock?.setIcon(asset('icon.png'))
       watcher = new AgentWatcher(app.getPath('home'), process.env)
-      loadMode()
+      loadSettings()
       registerCalls()
       tray = new Tray(nativeImage.createFromPath(asset(`tray-idle${mac ? 'Template' : ''}.png`)))
       if (!mac) tray.on('click', open)
@@ -207,7 +228,7 @@ else {
       open()
     })
     .catch((error: unknown) => {
-      dialog.showErrorBox(`${appName} could not start`, String(error))
+      dialog.showErrorBox(translator(language())('startError'), String(error))
       app.exit(1)
     })
 }

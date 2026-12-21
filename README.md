@@ -19,6 +19,11 @@ installed.
 Closing the window leaves the app in the menu bar or system tray. Quitting it releases the system
 request. It never changes the system's power settings.
 
+## Languages
+
+English, Simplified Chinese, French, Japanese, Spanish, Brazilian Portuguese and German. The app follows
+the system language; it can also be chosen at the bottom of the window. The texts are in `src/locales`.
+
 ## Permissions
 
 None: no administrator rights, no Accessibility access, no agent setup. Sleep is held off with the

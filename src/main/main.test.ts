@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { languages, matchLanguage } from '../text.ts'
 import { AgentWatcher, quietLimit, unknownLimit } from './agents.ts'
 import { Power } from './power.ts'
 
@@ -155,4 +156,24 @@ test('holds exactly the system request each mode needs', () => {
   assert.deepEqual(apply('off', false), [false])
   accept = false
   assert.deepEqual(apply('on', false), [false], 'a refused request is not reported as active')
+})
+
+test('offers complete text in every language and follows the system language', () => {
+  const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort()
+  const english = Object.entries(languages.en.text)
+  for (const [id, { text }] of Object.entries(languages)) {
+    assert.deepEqual(Object.keys(text), Object.keys(languages.en.text), id)
+    for (const [key, value] of english)
+      assert.deepEqual(
+        placeholders(text[key as keyof typeof text]),
+        placeholders(value),
+        `${id} ${key}`,
+      )
+  }
+  assert.deepEqual(
+    ['zh-Hans-CN', 'zh-TW', 'pt-PT', 'de_DE', 'ja', 'ko-KR', undefined].map((locale) =>
+      matchLanguage(locale),
+    ),
+    ['zh-Hans', 'zh-Hans', 'pt-BR', 'de', 'ja', 'en', 'en'],
+  )
 })

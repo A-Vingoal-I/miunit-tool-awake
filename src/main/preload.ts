@@ -4,6 +4,7 @@ import type { Api, Status } from '../shared.ts'
 const api: Api = {
   status: () => ipcRenderer.invoke('status'),
   setMode: (mode) => ipcRenderer.invoke('set-mode', mode),
+  setLanguage: (choice) => ipcRenderer.invoke('set-language', choice),
   lockScreen: () => ipcRenderer.invoke('lock-screen'),
   fit: (height) => ipcRenderer.send('fit', height),
   hide: () => ipcRenderer.send('hide'),

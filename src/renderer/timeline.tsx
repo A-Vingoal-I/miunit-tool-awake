@@ -1,34 +1,30 @@
 import { Play, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Mode } from '../shared.ts'
+import type { Key, Translate } from '../text.ts'
 import { AwakeLandscape } from './landscape.tsx'
 import './scene.css'
 import { Button, cn } from './ui.tsx'
 
 const phases = ['running', 'approval', 'finished'] as const
 type Phase = (typeof phases)[number]
-const names = { running: 'Running', approval: 'Approval', finished: 'Finished' }
 
 // An example task. It explains the modes and never drives the real status.
 const keepsAwake = (mode: Mode, phase: Phase) =>
   mode === 'screen' || mode === 'on' || (mode === 'agent' && phase !== 'finished')
 
-function explanation(mode: Mode, phase: Phase) {
-  if (mode === 'off')
-    return 'If the computer sleeps, tasks may stop and you can’t reach it from another device.'
-  if (mode === 'on')
-    return 'The screen can turn off and lock. Background tasks and remote access stay available.'
-  if (mode === 'screen')
-    return phase === 'finished'
-      ? 'The screen stays on after the task ends. Switch modes to let it turn off and lock.'
-      : 'Keep this computer in a trusted space. Locking it interrupts Computer Use.'
-  if (phase === 'running') return 'The screen can turn off or lock while the agent keeps working.'
-  if (phase === 'approval')
-    return 'A task that waits for you, or runs without any news, keeps the computer awake for up to an hour.'
-  return 'No agent is working. Your usual sleep settings take over.'
+function explanation(mode: Mode, phase: Phase): Key {
+  if (mode === 'off') return 'explainOff'
+  if (mode === 'on') return 'explainOn'
+  if (mode === 'screen') return phase === 'finished' ? 'explainScreenDone' : 'explainScreen'
+  return phase === 'running'
+    ? 'explainRunning'
+    : phase === 'approval'
+      ? 'explainApproval'
+      : 'explainFinished'
 }
 
-export function Timeline({ mode }: { mode: Mode }) {
+export function Timeline({ mode, t }: { mode: Mode; t: Translate }) {
   const [phase, setPhase] = useState<Phase>('running')
   const [playing, setPlaying] = useState(false)
   // Pause on mode changes so the same phase can be compared across modes.
@@ -48,7 +44,7 @@ export function Timeline({ mode }: { mode: Mode }) {
 
   const awake = keepsAwake(mode, phase)
   const scene = !awake ? 'sleep' : mode === 'screen' ? 'bright' : mode === 'on' ? 'lock' : 'work'
-  const title = 'One task, from start to finish'
+  const title = t('timelineTitle')
   return (
     <>
       <div role="group" aria-label={title} className="rounded-xl bg-muted/70 px-4 py-2.5">
@@ -62,7 +58,7 @@ export function Timeline({ mode }: { mode: Mode }) {
             }}
           >
             {playing ? <Square aria-hidden /> : <Play aria-hidden />}
-            {playing ? 'Stop' : 'Play'}
+            {t(playing ? 'stop' : 'play')}
           </Button>
         </div>
         <div className="grid grid-cols-3">
@@ -79,9 +75,7 @@ export function Timeline({ mode }: { mode: Mode }) {
                   setPhase(step)
                 }}
               >
-                <span className={cn(selected && 'font-semibold text-foreground')}>
-                  {names[step]}
-                </span>
+                <span className={cn(selected && 'font-semibold text-foreground')}>{t(step)}</span>
                 <span
                   aria-hidden
                   className={cn(
@@ -95,10 +89,10 @@ export function Timeline({ mode }: { mode: Mode }) {
                 </span>
                 <span className={cn(active && 'font-medium text-accent-strong')}>
                   {!active
-                    ? 'May sleep'
+                    ? t('maySleep')
                     : mode === 'agent' && step === 'approval'
-                      ? 'Awake up to 1 hour'
-                      : 'Awake'}
+                      ? t('awakeHour')
+                      : t('awake')}
                 </span>
               </Button>
             )
@@ -107,16 +101,12 @@ export function Timeline({ mode }: { mode: Mode }) {
       </div>
       <div className="awake-scene" data-scene={scene}>
         <div aria-live="polite" aria-atomic="true" className="z-10 py-3 pl-4">
-          <p className="text-xs text-muted-foreground">Preview · {names[phase]}</p>
+          <p className="text-xs text-muted-foreground">{t('preview', { stage: t(phase) })}</p>
           <h2 className="mt-1 text-base font-semibold tracking-tight">
-            {!awake
-              ? 'Your computer can sleep'
-              : mode === 'screen'
-                ? 'The screen stays on'
-                : 'Your computer stays awake'}
+            {!awake ? t('canSleep') : mode === 'screen' ? t('screenStays') : t('staysAwake')}
           </h2>
           <p className="mt-1 min-h-[3.375rem] text-xs leading-[1.125rem] text-pretty">
-            {explanation(mode, phase)}
+            {t(explanation(mode, phase))}
           </p>
         </div>
         <AwakeLandscape />

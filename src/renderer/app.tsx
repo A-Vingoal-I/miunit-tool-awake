@@ -13,7 +13,16 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { modes, type Api, type Mode, type Status } from '../shared.ts'
-import { appName, modeText, statusText } from '../text.ts'
+import {
+  appName,
+  languages,
+  modeText,
+  statusText,
+  translator,
+  type Key,
+  type Language,
+  type Translate,
+} from '../text.ts'
 import logo from './miunit-logo.png'
 import { Timeline } from './timeline.tsx'
 import { Button, cn } from './ui.tsx'
@@ -31,7 +40,6 @@ const icons = {
   on: [Zap, 'text-teal-700 dark:text-teal-300'],
   screen: [Sun, 'text-amber-700 dark:text-amber-300'],
 } as const
-const sleepNote = 'Closing the lid or choosing Sleep still puts the computer to sleep.'
 
 export function App() {
   const [status, setStatus] = useState<Status | null>(null)
@@ -51,12 +59,17 @@ export function App() {
     return () => observer.disconnect()
   }, [!status])
 
+  useEffect(() => {
+    if (status) document.documentElement.lang = status.language
+  }, [status?.language])
+
   const attempt = (work: Promise<unknown>, message: string) => {
     setError(null)
     work.catch(() => setError(message))
   }
   if (!status) return null
   const { mode, platform } = status
+  const t = translator(status.language)
   return (
     <div ref={page}>
       <header className="drag flex items-center gap-3 border-b border-border bg-muted/40 px-5 py-4">
@@ -80,13 +93,13 @@ export function App() {
             {status.onBattery && (
               <span className="inline-flex items-center gap-1">
                 <Battery aria-hidden className="size-4" />
-                On battery power
+                {t('battery')}
               </span>
             )}
           </p>
         </div>
         <Button
-          aria-label="Close window"
+          aria-label={t('close')}
           className="size-7 self-start rounded-full"
           onClick={api.hide}
         >
@@ -104,57 +117,66 @@ export function App() {
             <ModeCard
               key={item}
               mode={item}
+              t={t}
               selected={mode === item}
-              onSelect={() =>
-                attempt(api.setMode(item).then(setStatus), 'Could not save this setting.')
-              }
+              onSelect={() => attempt(api.setMode(item).then(setStatus), t('saveError'))}
             />
           ))}
         </fieldset>
         <p className="text-xs leading-5 text-muted-foreground">
-          {modeText[mode].description}{' '}
-          {status.onBattery && (mode === 'on' || mode === 'screen') && 'Uses more battery.'}
+          {modeText(t, mode).description}{' '}
+          {status.onBattery && (mode === 'on' || mode === 'screen') && t('batteryMore')}
         </p>
-        <Timeline mode={mode} />
+        <Timeline mode={mode} t={t} />
         {mode === 'on' && platform === 'win32' ? (
-          <Button
-            variant="outline"
-            onClick={() => attempt(api.lockScreen(), 'Could not lock the screen.')}
-          >
+          <Button variant="outline" onClick={() => attempt(api.lockScreen(), t('lockError'))}>
             <LockKeyhole aria-hidden />
-            Lock screen, keep working
+            {t('lock')}
           </Button>
         ) : mode === 'on' && platform === 'darwin' ? (
-          <Note icon={<LockKeyhole />}>
-            To lock and keep working, press Control-Command-Q or your keyboard&apos;s lock key.
-          </Note>
+          <Note icon={<LockKeyhole />}>{t('lockShortcut')}</Note>
         ) : mode === 'screen' ? (
           <Note icon={<TriangleAlert />} warning>
-            No screen saver or auto-lock. Anyone nearby can use this computer. A work policy may
-            still lock it.
+            {t('screenWarning')}
           </Note>
         ) : mode === 'agent' ? (
-          <Note icon={<Info />}>
-            Works best with Claude Code, Codex and Antigravity. Other agents may not be detected
-            reliably, so choose Always for them. {appName} only reads session files on this computer
-            and sends nothing anywhere.
-          </Note>
+          <Note icon={<Info />}>{t('agentsNote')}</Note>
         ) : (
-          <Note icon={<Info />}>{sleepNote}</Note>
+          <Note icon={<Info />}>{t('sleepNote')}</Note>
         )}
-        <Comparison />
+        <Comparison t={t} />
       </main>
       <footer className="flex items-center gap-2 px-5 py-3 text-xs text-muted-foreground">
         <span className="flex-1">
-          Closing this window keeps it running in the{' '}
-          {platform === 'darwin' ? 'menu bar' : 'system tray'}.
+          {t(platform === 'darwin' ? 'staysOpenMac' : 'staysOpenOther')}
         </span>
-        <span>
-          By
+        <select
+          aria-label={t('language')}
+          title={t('language')}
+          className="min-h-8 rounded-md border border-border bg-popover px-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          value={status.languageChoice}
+          onChange={(event) =>
+            attempt(
+              api.setLanguage(event.target.value as Status['languageChoice']).then(setStatus),
+              t('saveError'),
+            )
+          }
+        >
+          <option value="system">
+            {t('languageSystem', { language: languages[status.systemLanguage].name })}
+          </option>
+          {(Object.keys(languages) as Language[]).map((id) => (
+            <option key={id} value={id}>
+              {languages[id].name}
+            </option>
+          ))}
+        </select>
+        <span className="whitespace-nowrap">
+          {t('by')}
           <Button
             variant="link"
             className="text-xs underline"
-            aria-label="Miunit website"
+            aria-label={t('website')}
             title="miunit.com"
             onClick={api.openWebsite}
           >
@@ -162,16 +184,16 @@ export function App() {
           </Button>
         </span>
         <Button variant="outline" className="text-xs" onClick={api.quit}>
-          Quit
+          {t('quit')}
         </Button>
       </footer>
     </div>
   )
 }
 
-function ModeCard(props: { mode: Mode; selected: boolean; onSelect(): void }) {
+function ModeCard(props: { mode: Mode; t: Translate; selected: boolean; onSelect(): void }) {
   const [Icon, color] = icons[props.mode]
-  const { name, tag, description } = modeText[props.mode]
+  const { name, tag, description } = modeText(props.t, props.mode)
   return (
     <label
       className={cn(
@@ -218,22 +240,20 @@ function Note(props: { icon: ReactNode; warning?: boolean; children: ReactNode }
   )
 }
 
-const rows: [string, boolean, boolean, boolean][] = [
-  ['Asleep', false, false, false],
-  ['Locked', true, true, false],
-  ['Screen off or screen saver', true, true, false],
-  ['Screen on and unlocked', true, true, true],
+const rows: [Key, boolean, boolean, boolean][] = [
+  ['asleep', false, false, false],
+  ['locked', true, true, false],
+  ['screenOff', true, true, false],
+  ['unlocked', true, true, true],
 ]
-function Comparison() {
-  const title = 'Sleep, lock and screen off'
+function Comparison({ t }: { t: Translate }) {
+  const title = t('tableTitle')
   return (
     <details className="group border-y border-border text-xs">
       <summary className="flex list-none items-center gap-1.5 rounded-sm py-3 font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
         <ChevronRight aria-hidden className="size-4 text-muted-foreground group-open:rotate-90" />
         {title}
-        <span className="ml-auto font-normal text-muted-foreground">
-          Only while {appName} is running
-        </span>
+        <span className="ml-auto font-normal text-muted-foreground">{t('tableDuration')}</span>
       </summary>
       <table
         aria-label={title}
@@ -242,20 +262,20 @@ function Comparison() {
         <thead className="bg-muted text-muted-foreground">
           <tr>
             <td className="w-[31%]" />
-            <th scope="col">Tasks keep running</th>
-            <th scope="col">Remote access works</th>
-            <th scope="col">Computer Use works</th>
+            <th scope="col">{t('tasks')}</th>
+            <th scope="col">{t('remote')}</th>
+            <th scope="col">{t('use')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map(([name, ...values]) => (
             <tr key={name}>
               <th scope="row" className="text-left">
-                {name}
+                {t(name)}
               </th>
               {values.map((yes, index) => (
                 <td key={index} className={yes ? '' : 'text-muted-foreground'}>
-                  {yes ? 'Yes' : 'No'}
+                  {t(yes ? 'yes' : 'no')}
                 </td>
               ))}
             </tr>
@@ -263,7 +283,9 @@ function Comparison() {
         </tbody>
       </table>
       <p className="mb-3 leading-5 text-muted-foreground">
-        {sleepNote} Quit {appName} and your computer goes back to its own settings.
+        {t('sleepNote')}
+        <br />
+        {t('quitNote')}
       </p>
     </details>
   )
