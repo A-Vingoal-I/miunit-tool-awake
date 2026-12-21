@@ -4,6 +4,9 @@ A small Mac and Windows app that keeps the computer awake while AI agents work. 
 Awake feature of [Miunit](https://miunit.com) as a tool of its own; Miunit does not need to be
 installed.
 
+> **Windows is not tested yet.** The app is built for Mac and Windows, but so far it has only been run on
+> a Mac.
+
 ## Modes
 
 | Mode                        | What it does                                                                 |
@@ -62,3 +65,8 @@ npm run icons      # redraw assets/
 Without a certificate the builds are for local use: macOS and Windows warn when someone else opens
 them. Set `CSC_LINK`/`CSC_KEY_PASSWORD` or `CSC_NAME`, and for notarization `APPLE_API_KEY`,
 `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`, before `npm run dist:mac`.
+
+## License
+
+The code is available under the [MIT License](LICENSE). The Miunit name and logo, including the app
+icon, are not covered by it: please use your own name and icon if you distribute a changed version.

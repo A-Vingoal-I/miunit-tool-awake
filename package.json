@@ -6,6 +6,7 @@
   "type": "module",
   "description": "Keeps your computer awake while AI agents work.",
   "author": "Miunit",
+  "license": "MIT",
   "homepage": "https://miunit.com",
   "main": "dist/main.cjs",
   "scripts": {
