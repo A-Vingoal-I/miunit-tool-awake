@@ -1,0 +1,62 @@
+# Keep Awake
+
+A small Mac and Windows app that keeps the computer awake while AI agents work. It is the Keep
+Awake feature of [Miunit](https://miunit.com) as a tool of its own; Miunit does not need to be
+installed.
+
+## Modes
+
+| Mode                        | What it does                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| Off                         | The computer sleeps by its own settings.                                     |
+| While agents work (default) | Stays awake while an agent is in the middle of a turn.                       |
+| Always                      | Stays awake as long as the app runs. The screen can still turn off and lock. |
+| Always, screen on           | Also keeps the display on, for agents that use the screen.                   |
+
+Closing the window leaves the app in the menu bar or system tray. Quitting it releases the system
+request. It never changes the system's power settings.
+
+## Permissions
+
+None: no administrator rights, no Accessibility access, no agent setup. Sleep is held off with the
+standard system request (Electron's `powerSaveBlocker`).
+
+## How it knows that an agent is working
+
+Every 15 seconds, and only in `While agents work`, it looks at the session records agents keep in
+the home folder and reads the end of the recent ones to see whether the last turn is still open
+(`src/main/agents.ts`, `src/main/turns.ts`). It only reads, and it makes no network requests.
+
+Supported: Claude Code, Codex, Cursor, GitHub Copilot CLI, Gemini CLI, Antigravity.
+
+- The records do not tell a slow command from a turn that waits for approval, so an open turn
+  counts for up to 60 minutes after its last record. After that the computer may sleep.
+- Work that continues after a turn has ended, such as a background command, is not counted.
+- Agents inside WSL, containers or other computers are not seen. Nor are Grok Build and GitHub
+  Copilot in VS Code.
+- The formats are not a published contract. If an agent changes its format, its sessions count
+  only while they are being written (5 minutes).
+
+## Limits
+
+- Closing the lid, choosing Sleep and an empty battery still put the computer to sleep.
+- On Windows laptops with Modern Standby, Windows itself may end the request on battery power after
+  the screen turns off. Keep the computer plugged in for long tasks.
+
+## Development
+
+Needs Node 22.18 or later.
+
+```bash
+npm install
+npm start          # build and run
+npm test
+npm run typecheck
+npm run dist:mac   # release/*.dmg for Apple silicon and Intel
+npm run dist:win   # release/*.exe installer on Windows, a zip to unpack and run on a Mac
+npm run icons      # redraw assets/
+```
+
+Without a certificate the builds are for local use: macOS and Windows warn when someone else opens
+them. Set `CSC_LINK`/`CSC_KEY_PASSWORD` or `CSC_NAME`, and for notarization `APPLE_API_KEY`,
+`APPLE_API_KEY_ID` and `APPLE_API_ISSUER`, before `npm run dist:mac`.

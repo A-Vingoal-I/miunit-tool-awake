@@ -1,0 +1,112 @@
+.awake-scene {
+  --haze: light-dark(#eaf3ff, #1c3046);
+  --sky: light-dark(#a3ccfc, #244973);
+  --horizon: light-dark(#ffdece, #ac766c);
+  --far: light-dark(#91afe5, #476694);
+  --near: light-dark(#577fc2, #375583);
+  --pine: light-dark(#255393, #233d68);
+}
+.awake-scene[data-scene='sleep'] {
+  --haze: light-dark(#f0edff, #2b2844);
+  --sky: light-dark(#8279d5, #28245a);
+  --horizon: light-dark(#e9d7fb, #955f8e);
+  --far: light-dark(#a49ddb, #514883);
+  --near: light-dark(#726fbc, #3e3763);
+  --pine: light-dark(#464689, #2e284f);
+}
+.awake-scene[data-scene='bright'] {
+  --haze: light-dark(#fff4e1, #382d24);
+  --sky: light-dark(#ffcd82, #ab6736);
+  --horizon: light-dark(#fff2c5, #da925c);
+  --far: light-dark(#eaa285, #965341);
+  --near: light-dark(#bc7773, #763a47);
+  --pine: light-dark(#804c5c, #4e303b);
+}
+.awake-scene[data-scene='work'] {
+  --haze: light-dark(#e3f5f4, #193636);
+  --sky: light-dark(#89d8e4, #185463);
+  --horizon: light-dark(#fff3d2, #c49a71);
+  --far: light-dark(#77c1c4, #377686);
+  --near: light-dark(#3b98a8, #2a5a6a);
+  --pine: light-dark(#236273, #183b4b);
+}
+.awake-scene [data-show] {
+  display: none;
+}
+.awake-scene[data-scene='sleep'] [data-show~='sleep'],
+.awake-scene[data-scene='work'] [data-show~='work'],
+.awake-scene[data-scene='bright'] [data-show~='bright'],
+.awake-scene[data-scene='lock'] [data-show~='lock'] {
+  display: inline;
+}
+.awake-scene .signal {
+  animation: awake-flow 2.1s linear infinite;
+}
+.awake-scene .beacon {
+  animation: awake-pulse 2.8s ease-in-out infinite;
+}
+.awake-scene .clouds {
+  animation: awake-float 10s ease-in-out infinite alternate;
+}
+@keyframes awake-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes awake-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes awake-float {
+  to {
+    transform: translateX(8px);
+  }
+}
+.awake-scene {
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--haze);
+}
+.awake-landscape {
+  position: relative;
+  width: 100%;
+  max-width: 23rem;
+  justify-self: center;
+  mask-image: linear-gradient(transparent, black 24%);
+}
+.awake-landscape svg {
+  display: block;
+  width: 100%;
+}
+@media (min-width: 40rem) {
+  .awake-scene {
+    grid-template-columns: 54% 46%;
+    min-height: 9rem;
+  }
+  .awake-landscape {
+    width: 116%;
+    max-width: none;
+    height: 100%;
+    justify-self: end;
+    mask-image: linear-gradient(to right, transparent 13%, black 32%);
+  }
+  .awake-landscape svg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .awake-landscape * {
+    animation: none;
+  }
+}

@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+/* Colors and radii follow the Miunit desktop app. */
+@theme inline {
+  --color-background: light-dark(#fcfcfc, #101412);
+  --color-popover: light-dark(#ffffff, #1d241f);
+  --color-foreground: light-dark(#181818, #f5f5f5);
+  --color-muted: light-dark(#f5f5f5, #171d19);
+  --color-muted-foreground: light-dark(#6b6b6b, #a7b2ab);
+  --color-border: light-dark(#e5e5e5, #2b352e);
+  --color-accent: light-dark(#0071e3, #409cff);
+  --color-accent-strong: light-dark(#075bb3, #8cc5ff);
+  --color-destructive: light-dark(#d3202c, #ff7b7b);
+  --radius-md: 0.64rem;
+  --radius-lg: 0.8rem;
+  --radius-xl: 1.12rem;
+}
+:root {
+  color-scheme: light dark;
+  font-family:
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+body {
+  overflow-x: hidden;
+  background: var(--color-popover);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  user-select: none;
+  cursor: default;
+}
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}

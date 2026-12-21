@@ -1,0 +1,43 @@
+{
+  "name": "miunit-keep-awake",
+  "productName": "Keep Awake",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Keeps your computer awake while AI agents work.",
+  "author": "Miunit",
+  "homepage": "https://miunit.com",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs && vite build",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "format": "prettier --write .",
+    "icons": "electron scripts/icons.cjs",
+    "dist:mac": "npm run build && electron-builder --config electron-builder.config.cjs --mac --publish never",
+    "dist:win": "npm run build && electron-builder --config electron-builder.config.cjs --win --publish never"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.2",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.0.4",
+    "clsx": "2.1.1",
+    "electron": "44.11.5",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.24.0",
+    "prettier": "3.9.9",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.2",
+    "typescript": "5.6.3",
+    "vite": "7.3.8"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
