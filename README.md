@@ -1,4 +1,4 @@
-# Keep Awake
+# Miunit Awake
 
 A small Mac and Windows app that keeps the computer awake while AI agents work. It is the Keep
 Awake feature of [Miunit](https://miunit.com) as a tool of its own; Miunit does not need to be

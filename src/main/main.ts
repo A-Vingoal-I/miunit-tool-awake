@@ -191,7 +191,7 @@ else {
   void app
     .whenReady()
     .then(async () => {
-      app.setAppUserModelId('com.miunit.keep-awake')
+      app.setAppUserModelId('com.miunit.awake')
       watcher = new AgentWatcher(app.getPath('home'), process.env)
       loadMode()
       registerCalls()

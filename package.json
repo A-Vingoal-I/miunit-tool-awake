@@ -1,6 +1,6 @@
 {
-  "name": "miunit-keep-awake",
-  "productName": "Keep Awake",
+  "name": "miunit-awake",
+  "productName": "Miunit Awake",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -1,7 +1,7 @@
 import type { Mode, Status } from './shared.ts'
 
 /** The name people see. */
-export const appName = 'Miunit Wake'
+export const appName = 'Miunit Awake'
 
 export const modeText: Record<Mode, { name: string; description: string }> = {
   off: { name: 'Off', description: 'Let the computer sleep by its own settings.' },
