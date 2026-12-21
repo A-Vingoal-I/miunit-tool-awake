@@ -25,7 +25,10 @@ export type Holder = {
   self: boolean
   /** It keeps the screen on too, not only the computer awake. */
   screen: boolean
-  reason: 'request' | 'audio' | 'backup' | 'command'
+  reason:
+    'request' | 'audio' | 'backup' | 'command' | 'bluetooth' | 'handoff' | 'display' | 'system'
+  /** The system's own short activity. It ends by itself, so it does not count as a cause. */
+  brief?: boolean
   startedBy?: string
   seconds?: number
   icon?: string

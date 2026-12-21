@@ -100,7 +100,14 @@
   "check_backup": "正在备份",
   "check_command": "阻止休眠的命令",
   "check_startedBy": "由 {name} 启动",
-  "check_kindScreen": "电脑和屏幕",
-  "check_kindSystem": "电脑",
-  "check_settings": "系统设置（无人使用时）"
+  "check_kindScreen": "屏幕也保持常亮",
+  "check_kindSystem": "让电脑保持唤醒",
+  "check_settings": "系统设置（无人使用时）",
+  "check_kindBrief": "会自动结束",
+  "check_brief": "系统的短暂活动",
+  "check_briefLine": "系统目前有短暂活动，会自动结束。",
+  "check_bluetooth": "正在与鼠标、键盘或耳机传输数据",
+  "check_handoff": "正在与你的其他 Apple 设备联系",
+  "check_display": "应用不再需要屏幕后，屏幕最多再亮 5 分钟",
+  "check_system": "macOS 的后台工作"
 }

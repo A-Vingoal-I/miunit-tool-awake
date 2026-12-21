@@ -100,7 +100,14 @@
   "check_backup": "Backing up",
   "check_command": "Command that prevents sleep",
   "check_startedBy": "Started by {name}",
-  "check_kindScreen": "Computer and screen",
-  "check_kindSystem": "Computer",
-  "check_settings": "System settings when nobody uses the computer"
+  "check_kindScreen": "Keeps screen on too",
+  "check_kindSystem": "Keeps computer awake",
+  "check_settings": "System settings when nobody uses the computer",
+  "check_kindBrief": "Ends by itself",
+  "check_brief": "Brief system activity",
+  "check_briefLine": "The system is briefly busy right now. That ends by itself.",
+  "check_bluetooth": "Exchanging data with a mouse, keyboard or headphones",
+  "check_handoff": "Connecting with your other Apple devices",
+  "check_display": "Screen stays on up to 5 minutes after an app stops needing it",
+  "check_system": "Background work of macOS"
 }

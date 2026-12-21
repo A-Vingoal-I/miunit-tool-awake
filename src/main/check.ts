@@ -59,6 +59,18 @@ const systemTypes = new Set([
   'PreventSystemSleep',
 ])
 
+// Background programs of macOS that people may meet here, in words they know. powerd holds the screen
+// for up to five minutes after an app lets go of it (`delayDisplayOff`), with a timer that ends it.
+const systemNames: Record<string, { name: string; reason: Holder['reason'] }> = {
+  bluetoothd: { name: 'Bluetooth', reason: 'bluetooth' },
+  sharingd: { name: 'Handoff', reason: 'handoff' },
+  useractivityd: { name: 'Handoff', reason: 'handoff' },
+  powerd: { name: 'macOS', reason: 'display' },
+}
+// Their work normally takes seconds or minutes. One that lasts longer than this is a real cause.
+const briefSeconds = 3600
+const isSystem = (file = '') => /^\/(System|usr\/(libexec|sbin))\//.test(file) && !owner(file).app
+
 /** Reads `pmset -g assertions`. Kinds that do not hold off idle sleep are left out. */
 export function parseAssertions(output: string, processes: Processes, self: number): Found[] {
   const found: Found[] = []
@@ -66,10 +78,11 @@ export function parseAssertions(output: string, processes: Processes, self: numb
   lines.forEach((line, index) => {
     const match = /^\s+pid (\d+)\((.*?)\): \[\w+\] (\d+):(\d+):(\d+) (\w+) named: "(.*)"/.exec(line)
     if (!match) return
-    const [, pidText, process, hours, minutes, seconds, type, detail] = match
+    const [, pidText, process, hours, minutes, secondsText, type, detail] = match
     if (!screenTypes.has(type) && !systemTypes.has(type)) return
     // macOS holds this one whenever the screen is on. It ends by itself when the screen turns off.
     if (process === 'powerd' && detail.includes('display is on')) return
+    const seconds = Number(hours) * 3600 + Number(minutes) * 60 + Number(secondsText)
     let pid = Number(pidText)
     let reason: Holder['reason'] = 'request'
     if (process === 'coreaudiod') {
@@ -81,6 +94,11 @@ export function parseAssertions(output: string, processes: Processes, self: numb
     const program = processes.get(pid)
     let { name, file } = program ? owner(program.file) : { name: process, file: undefined }
     if (reason === 'backup') name = 'Time Machine'
+    let brief = false
+    if (reason === 'request' && (Object.hasOwn(systemNames, process) || isSystem(program?.file))) {
+      ;({ name, reason } = systemNames[process] ?? { name, reason: 'system' })
+      brief = seconds < briefSeconds
+    }
     let startedBy: string | undefined
     if (reason === 'command') {
       // Name the nearest app above the command, or its direct parent when there is none.
@@ -102,8 +120,9 @@ export function parseAssertions(output: string, processes: Processes, self: numb
       self: pid === self,
       screen: screenTypes.has(type),
       reason,
+      ...(brief && { brief }),
       startedBy,
-      seconds: Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds),
+      seconds,
     })
   })
   return merge(found)

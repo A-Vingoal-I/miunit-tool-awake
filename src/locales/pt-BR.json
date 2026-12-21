@@ -100,7 +100,14 @@
   "check_backup": "Fazendo backup",
   "check_command": "Comando que impede o repouso",
   "check_startedBy": "Iniciado por {name}",
-  "check_kindScreen": "Computador e tela",
-  "check_kindSystem": "Computador",
-  "check_settings": "Ajustes do sistema sem uso"
+  "check_kindScreen": "Mantém a tela ligada também",
+  "check_kindSystem": "Mantém o computador ativo",
+  "check_settings": "Ajustes do sistema sem uso",
+  "check_kindBrief": "Termina sozinho",
+  "check_brief": "Atividade breve do sistema",
+  "check_briefLine": "O sistema está ocupado por um momento. Isso termina sozinho.",
+  "check_bluetooth": "Trocando dados com mouse, teclado ou fones de ouvido",
+  "check_handoff": "Comunicando-se com seus outros dispositivos Apple",
+  "check_display": "A tela fica ligada por até 5 minutos depois que um app deixa de precisar dela",
+  "check_system": "Tarefa do macOS em segundo plano"
 }

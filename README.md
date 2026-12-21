@@ -23,7 +23,8 @@ request. It never changes the system's power settings.
 
 `Check` on the main page answers "what is keeping this computer awake?": a one-line summary, the
 power settings that count, and every app, sound or command that holds off sleep right now. It only
-looks and never stops anything.
+looks and never stops anything. Short activity of macOS itself (Bluetooth, Handoff, the delay before
+the screen turns off) is listed apart and does not count, because it ends by itself.
 
 - Mac: reads `pmset -g` and `pmset -g assertions`. No permission needed.
 - Windows: reads the settings with `powercfg /q`. The list itself (`powercfg /requests`) is shown to

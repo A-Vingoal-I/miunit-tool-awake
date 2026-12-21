@@ -100,7 +100,14 @@
   "check_backup": "バックアップ中",
   "check_command": "スリープを防ぐコマンド",
   "check_startedBy": "{name}から起動",
-  "check_kindScreen": "コンピュータと画面",
-  "check_kindSystem": "コンピュータ",
-  "check_settings": "システム設定（使用していないとき）"
+  "check_kindScreen": "画面も点灯",
+  "check_kindSystem": "スリープを防止",
+  "check_settings": "システム設定（使用していないとき）",
+  "check_kindBrief": "自動で終了",
+  "check_brief": "システムの一時的な動作",
+  "check_briefLine": "現在、システムが一時的に動作しています。自動で終了します。",
+  "check_bluetooth": "マウス、キーボード、ヘッドフォンと通信中",
+  "check_handoff": "ほかのAppleデバイスと連携中",
+  "check_display": "アプリが画面を使い終えた後、最長5分間点灯します",
+  "check_system": "macOSのバックグラウンド処理"
 }

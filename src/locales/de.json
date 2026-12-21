@@ -100,7 +100,14 @@
   "check_backup": "Backup läuft",
   "check_command": "Befehl gegen den Ruhezustand",
   "check_startedBy": "Gestartet von {name}",
-  "check_kindScreen": "Computer und Bildschirm",
-  "check_kindSystem": "Computer",
-  "check_settings": "Systemeinstellungen bei Nichtbenutzung"
+  "check_kindScreen": "Hält auch Bildschirm an",
+  "check_kindSystem": "Hält Computer wach",
+  "check_settings": "Systemeinstellungen bei Nichtbenutzung",
+  "check_kindBrief": "Endet von selbst",
+  "check_brief": "Kurze Systemaktivität",
+  "check_briefLine": "Das System ist gerade kurz beschäftigt. Das endet von selbst.",
+  "check_bluetooth": "Tauscht Daten mit Maus, Tastatur oder Kopfhörern aus",
+  "check_handoff": "Verbindet sich mit deinen anderen Apple-Geräten",
+  "check_display": "Bildschirm bleibt bis zu 5 Minuten an, nachdem eine App ihn nicht mehr braucht",
+  "check_system": "Hintergrundarbeit von macOS"
 }

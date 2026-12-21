@@ -192,6 +192,7 @@ test('finds what holds off sleep on Mac and Windows', () => {
    11    10 /Applications/Claude.app/Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper
    12    11 /bin/zsh
    13    12 /usr/bin/caffeinate
+   30     1 /usr/libexec/someworkd
    20     1 /Applications/Miunit Awake.app/Contents/MacOS/Miunit Awake
   `)
   const row = (pid: number, name: string, type: string, detail = 'x') =>
@@ -205,6 +206,14 @@ test('finds what holds off sleep on Mac and Windows', () => {
       row(10, 'Claude', 'NoIdleSleepAssertion'),
       row(10, 'Claude', 'NoDisplaySleepAssertion'),
       row(3, 'powerd', 'PreventUserIdleSystemSleep', 'Powerd - Prevent sleep while display is on'),
+      row(
+        3,
+        'powerd',
+        'InternalPreventDisplaySleep',
+        'com.apple.powermanagement.delayDisplayOff',
+      ).replace('01:00:05', '00:02:05'),
+      row(6, 'bluetoothd', 'PreventUserIdleSystemSleep', 'com.apple.BTStack'),
+      row(30, 'someworkd', 'PreventUserIdleSystemSleep').replace('01:00:05', '00:00:05'),
       row(4, 'WindowServer', 'UserIsActive'),
     ].join('\n'),
     processes,
@@ -217,7 +226,15 @@ test('finds what holds off sleep on Mac and Windows', () => {
       ['Claude', false, false, 'audio', undefined],
       ['caffeinate', false, false, 'command', 'Claude'],
       ['Claude', false, true, 'request', undefined],
+      ['macOS', false, true, 'display', undefined],
+      ['Bluetooth', false, false, 'bluetooth', undefined],
+      ['someworkd', false, false, 'system', undefined],
     ],
+  )
+  assert.deepEqual(
+    mac.map(({ brief }) => !!brief),
+    // Bluetooth has lasted longer than an hour here, so it counts.
+    [false, false, false, false, true, false, true],
   )
   assert.equal(mac[0].seconds, 3605)
   const settings = (sleep: number, screen: number) =>

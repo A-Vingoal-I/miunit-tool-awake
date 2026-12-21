@@ -1,7 +1,10 @@
 import {
   AppWindow,
   ArrowLeft,
+  Bluetooth,
+  MonitorSmartphone,
   Coffee,
+  Cog,
   HardDrive,
   Info,
   LoaderCircle,
@@ -25,6 +28,10 @@ const reasonIcons = {
   audio: Volume2,
   backup: HardDrive,
   command: SquareTerminal,
+  bluetooth: Bluetooth,
+  handoff: MonitorSmartphone,
+  display: Monitor,
+  system: Cog,
 }
 
 /** Shows what holds off sleep right now, with a one-line answer on top. */
@@ -60,6 +67,17 @@ export function SleepCheck({ status, onBack }: { status: Status; onBack(): void 
   }
   const after = (minutes: number | null) =>
     minutes === null ? '–' : minutes ? t('check_after', { time: time(minutes) }) : t('check_never')
+
+  const causes = report?.holders.filter((holder) => !holder.brief) ?? []
+  const brief = report?.holders.filter((holder) => holder.brief) ?? []
+  const row = (holder: Holder, index: number) => (
+    <Row
+      key={index}
+      holder={holder}
+      status={status}
+      time={(seconds) => time(Math.floor(seconds / 60), true)}
+    />
+  )
 
   return (
     <main className="space-y-3 px-5 pt-3">
@@ -117,15 +135,8 @@ export function SleepCheck({ status, onBack }: { status: Status; onBack(): void 
           <section>
             <h3 className="mb-1.5 text-xs font-semibold">{t('check_list')}</h3>
             <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-              {report.holders.map((holder, index) => (
-                <Row
-                  key={index}
-                  holder={holder}
-                  status={status}
-                  time={(seconds) => time(Math.floor(seconds / 60), true)}
-                />
-              ))}
-              {!report.holders.length && !report.needsPermission && (
+              {causes.map(row)}
+              {!causes.length && !report.needsPermission && (
                 <li className="px-3 py-4 text-center text-xs text-muted-foreground">
                   {t('check_empty')}
                 </li>
@@ -143,6 +154,14 @@ export function SleepCheck({ status, onBack }: { status: Status; onBack(): void 
               )}
             </ul>
           </section>
+          {brief.length > 0 && (
+            <section>
+              <h3 className="mb-1.5 text-xs font-semibold">{t('check_brief')}</h3>
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+                {brief.map(row)}
+              </ul>
+            </section>
+          )}
           <p className="flex gap-2 border-b border-border pb-3 text-xs leading-5 text-muted-foreground">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-strong" />
             {t('check_note')}
@@ -156,7 +175,8 @@ export function SleepCheck({ status, onBack }: { status: Status; onBack(): void 
 function Summary(props: { report: Report; status: Status; time(minutes: number): string }) {
   const { report, status } = props
   const t = translator(status.language)
-  const { holders, sleepMinutes, needsPermission } = report
+  const { sleepMinutes, needsPermission } = report
+  const holders = report.holders.filter((holder) => !holder.brief)
   const names = (list: Holder[]) => {
     const unique = [...new Set(list.map(({ name }) => name))]
     return status.language === 'zh-Hans'
@@ -183,6 +203,7 @@ function Summary(props: { report: Report; status: Status; time(minutes: number):
               ? t('check_empty')
               : t('check_none', { time: props.time(sleepMinutes) }),
       ]
+  if (!awake && report.holders.length) lines.push(t('check_briefLine'))
   const Icon = unknown ? ShieldCheck : awake ? Coffee : MoonStar
   return (
     <section
@@ -272,12 +293,20 @@ function Row(props: { holder: Holder; status: Status; time(seconds: number): str
       <span
         className={cn(
           'shrink-0 rounded-md px-1.5 py-0.5 text-[10px] leading-3 font-medium',
-          holder.screen
-            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-            : 'bg-accent/10 text-accent-strong',
+          holder.brief
+            ? 'bg-muted text-muted-foreground'
+            : holder.screen
+              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+              : 'bg-accent/10 text-accent-strong',
         )}
       >
-        {t(holder.screen ? 'check_kindScreen' : 'check_kindSystem')}
+        {t(
+          holder.brief
+            ? 'check_kindBrief'
+            : holder.screen
+              ? 'check_kindScreen'
+              : 'check_kindSystem',
+        )}
       </span>
     </li>
   )

@@ -100,7 +100,14 @@
   "check_backup": "Copia de seguridad en curso",
   "check_command": "Comando que impide la suspensión",
   "check_startedBy": "Iniciado por {name}",
-  "check_kindScreen": "Equipo y pantalla",
-  "check_kindSystem": "Equipo",
-  "check_settings": "Configuración del sistema sin actividad"
+  "check_kindScreen": "También deja la pantalla encendida",
+  "check_kindSystem": "Mantiene activo el equipo",
+  "check_settings": "Configuración del sistema sin actividad",
+  "check_kindBrief": "Termina solo",
+  "check_brief": "Actividad breve del sistema",
+  "check_briefLine": "El sistema está ocupado un momento. Termina solo.",
+  "check_bluetooth": "Intercambia datos con un ratón, teclado o auriculares",
+  "check_handoff": "Se comunica con tus otros dispositivos Apple",
+  "check_display": "La pantalla sigue encendida hasta 5 minutos después de que una app deja de necesitarla",
+  "check_system": "Tarea de macOS en segundo plano"
 }

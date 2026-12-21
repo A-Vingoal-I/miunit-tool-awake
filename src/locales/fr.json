@@ -100,7 +100,14 @@
   "check_backup": "Sauvegarde en cours",
   "check_command": "Commande qui empêche la veille",
   "check_startedBy": "Lancée par {name}",
-  "check_kindScreen": "Ordinateur et écran",
-  "check_kindSystem": "Ordinateur",
-  "check_settings": "Réglages du système en cas d’inactivité"
+  "check_kindScreen": "Garde aussi l’écran allumé",
+  "check_kindSystem": "Garde l’ordinateur éveillé",
+  "check_settings": "Réglages du système en cas d’inactivité",
+  "check_kindBrief": "Se termine seul",
+  "check_brief": "Activité brève du système",
+  "check_briefLine": "Le système est brièvement occupé. Cela se termine tout seul.",
+  "check_bluetooth": "Échange des données avec une souris, un clavier ou un casque",
+  "check_handoff": "Communique avec vos autres appareils Apple",
+  "check_display": "L’écran reste allumé jusqu’à 5 minutes après la demande d’une application",
+  "check_system": "Tâche de fond de macOS"
 }
