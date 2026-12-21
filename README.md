@@ -59,7 +59,7 @@ npm test
 npm run typecheck
 npm run dist:mac   # release/*.dmg for Apple silicon and Intel
 npm run dist:win   # release/*.exe installer on Windows, a zip to unpack and run on a Mac
-npm run icons      # redraw assets/
+npm run icons      # redraw the menu bar and tray icons
 ```
 
 Without a certificate the builds are for local use: macOS and Windows warn when someone else opens
