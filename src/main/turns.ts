@@ -56,36 +56,6 @@ export const codex = (): Reader => (row) => {
   }
 }
 
-// `assistant.turn_end` closes one model call. The turn is over when that call asked for no tools.
-export const copilot = (): Reader => {
-  let callEnded = false
-  return (row) => {
-    if (row.agentId !== undefined || row.checkpoint === true) return null
-    const type = String(row.type)
-    if (/^(abort|session\.(shutdown|completion_receipt|start|resume))$/.test(type)) return 'ended'
-    if (type === 'assistant.turn_end') callEnded = true
-    else if (type === 'assistant.message')
-      return callEnded && !filled(record(row.data).toolRequests) ? 'ended' : 'open'
-    else if (type === 'user.message') return 'open'
-    else if (!callEnded && /^(assistant\.turn_start|tool\.|permission\.)/.test(type)) return 'open'
-    return null
-  }
-}
-
-export const cursor = (): Reader => (row) =>
-  row.type === 'turn_ended'
-    ? 'ended'
-    : row.role === 'user' || row.role === 'assistant'
-      ? 'open'
-      : null
-
-export const gemini = (): Reader => (row) => {
-  if (typeof row.id !== 'string' || typeof row.type !== 'string') return null
-  if (row.type === 'user') return 'open'
-  if (row.type !== 'gemini') return 'ended'
-  return Object.keys(record(row.tokens)).length && !filled(row.toolCalls) ? 'ended' : 'open'
-}
-
 export const antigravity = (): Reader => (row) => {
   if (typeof row.type !== 'string' || typeof row.status !== 'string') return null
   if (row.status === 'CANCELED') return 'ended'

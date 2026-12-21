@@ -14,7 +14,7 @@ import {
 import { execFile } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { modes, type Mode, type Status } from '../shared.ts'
+import { modes, type AgentName, type Mode, type Status } from '../shared.ts'
 import { modeText, statusText } from '../text.ts'
 import { AgentWatcher } from './agents.ts'
 import { Power } from './power.ts'
@@ -25,7 +25,7 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json')
 const asset = (name: string) => path.join(__dirname, '../assets', name)
 
 let mode: Mode = 'agent'
-let agents: string[] = []
+let agents: AgentName[] = []
 let active = false
 let window: BrowserWindow | undefined
 let tray: Tray | undefined

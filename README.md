@@ -27,13 +27,13 @@ Every 15 seconds, and only in `While agents work`, it looks at the session recor
 the home folder and reads the end of the recent ones to see whether the last turn is still open
 (`src/main/agents.ts`, `src/main/turns.ts`). It only reads, and it makes no network requests.
 
-Supported: Claude Code, Codex, Cursor, GitHub Copilot CLI, Gemini CLI, Antigravity.
+Supported: Claude Code, Codex and Antigravity. Other agents are left out on purpose until their
+records show reliably when a turn ends; use `Always` with them.
 
 - The records do not tell a slow command from a turn that waits for approval, so an open turn
   counts for up to 60 minutes after its last record. After that the computer may sleep.
 - Work that continues after a turn has ended, such as a background command, is not counted.
-- Agents inside WSL, containers or other computers are not seen. Nor are Grok Build and GitHub
-  Copilot in VS Code.
+- Agents inside WSL, containers or other computers are not seen.
 - The formats are not a published contract. If an agent changes its format, its sessions count
   only while they are being written (5 minutes).
 

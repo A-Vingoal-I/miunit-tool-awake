@@ -4,7 +4,8 @@ export const modeText: Record<Mode, { name: string; description: string }> = {
   off: { name: 'Off', description: 'Let the computer sleep by its own settings.' },
   agent: {
     name: 'While agents work',
-    description: 'Stay awake while an AI agent on this computer is working, then let it sleep.',
+    description:
+      'Stay awake while Claude Code, Codex or Antigravity is working, then let the computer sleep.',
   },
   on: { name: 'Always', description: 'Stay awake whenever Keep Awake is running.' },
   screen: {
