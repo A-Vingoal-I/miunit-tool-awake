@@ -19,6 +19,13 @@ const step = (type: string, status: string, tool_calls?: unknown[]) => ({
 const tool = { type: 'tool_use', name: 'Bash' }
 const result = [{ type: 'tool_result' }]
 const prompt = claude('user', 'Fix it')
+const call = (toolRequests: unknown[]) => [
+  { type: 'user.message' },
+  { type: 'assistant.turn_start' },
+  { type: 'assistant.message', data: { toolRequests } },
+  { type: 'assistant.turn_end' },
+  { type: 'hook.end' },
+]
 
 // name, file below the home folder, a record of a working agent, records of finished ones
 const cases: [string, string, unknown[], unknown[][]][] = [
@@ -56,6 +63,24 @@ const cases: [string, string, unknown[], unknown[][]][] = [
       [event('task_started'), event('task_complete'), event('thread_settings_applied')],
       [event('task_started'), event('turn_aborted')],
     ],
+  ],
+  [
+    'GitHub Copilot CLI',
+    '.copilot/session-state/s/events.jsonl',
+    call([{ name: 'bash' }]),
+    [call([]), [...call([{ name: 'bash' }]), { type: 'abort' }]],
+  ],
+  [
+    'Cursor',
+    '.cursor/projects/p/agent-transcripts/s/s.jsonl',
+    [{ type: 'turn_ended' }, { role: 'user' }, { role: 'assistant' }],
+    [[{ role: 'user' }, { type: 'turn_ended', status: 'success' }]],
+  ],
+  [
+    'Gemini CLI',
+    '.gemini/tmp/p/chats/session-1.jsonl',
+    [{ id: '1', type: 'gemini', tokens: { total: 1 }, toolCalls: [{}] }],
+    [[{ id: '1', type: 'gemini', tokens: { total: 1 } }, { $set: {} }]],
   ],
   [
     'Antigravity',

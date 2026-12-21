@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { agentNames, modes, type Api, type Mode, type Status } from '../shared.ts'
+import { modes, type Api, type Mode, type Status } from '../shared.ts'
 import { modeText, statusText } from '../text.ts'
 import { Timeline } from './timeline.tsx'
 import { Button, cn } from './ui.tsx'
@@ -135,35 +135,11 @@ export function App() {
             still lock it.
           </Note>
         ) : mode === 'agent' ? (
-          <>
-            <ul aria-label="Supported agents" className="grid grid-cols-3 gap-2">
-              {agentNames.map((name) => {
-                const working = status.agents.includes(name)
-                return (
-                  <li
-                    key={name}
-                    className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs"
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'size-1.5 shrink-0 rounded-full',
-                        working ? 'bg-emerald-500' : 'bg-foreground/20',
-                      )}
-                    />
-                    <span className="font-medium">{name}</span>
-                    <span className="ml-auto text-muted-foreground">
-                      {working ? 'Working' : 'Not working'}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-            <Note icon={<Info />}>
-              Using another agent? Choose Always. Keep Awake only reads session files on this
-              computer and sends nothing anywhere.
-            </Note>
-          </>
+          <Note icon={<Info />}>
+            Works best with Claude Code, Codex and Antigravity. Other agents may not be detected
+            reliably, so choose Always for them. Keep Awake only reads session files on this
+            computer and sends nothing anywhere.
+          </Note>
         ) : (
           <Note icon={<Info />}>{sleepNote}</Note>
         )}

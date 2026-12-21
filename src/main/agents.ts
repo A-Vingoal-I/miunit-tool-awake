@@ -1,6 +1,5 @@
 import { lstat, open, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import type { AgentName } from '../shared.ts'
 import * as turns from './turns.ts'
 
 const minute = 60_000
@@ -13,7 +12,7 @@ export const unknownLimit = 5 * minute
 const windows = [256 * 1024, 4 * 1024 * 1024, 32 * 1024 * 1024]
 
 type Source = {
-  name: AgentName
+  name: string
   root: string
   /** Deepest folder level below the root that can hold a record. */
   depth: number
@@ -48,8 +47,31 @@ export function sources(home: string, env: NodeJS.ProcessEnv = {}): Source[] {
       depth: 3,
       reader: (parts) => (jsonl(parts.at(-1)) ? turns.codex : null),
     },
+    {
+      name: 'GitHub Copilot CLI',
+      root: path.join(home, '.copilot', 'session-state'),
+      depth: 1,
+      reader: (parts) => (parts[1] === 'events.jsonl' ? turns.copilot : null),
+    },
+    {
+      name: 'Cursor',
+      root: path.join(home, '.cursor', 'projects'),
+      depth: 3,
+      enter: (parts) => parts.length < 2 || parts[1] === 'agent-transcripts',
+      reader: (parts) => (parts[3] === `${parts[2]}.jsonl` ? turns.cursor : null),
+    },
+    {
+      name: 'Gemini CLI',
+      root: path.join(home, '.gemini', 'tmp'),
+      depth: 2,
+      enter: (parts) => parts.length < 2 || parts[1] === 'chats',
+      reader: (parts) =>
+        parts.length === 3 && parts[2].startsWith('session-') && jsonl(parts[2])
+          ? turns.gemini
+          : null,
+    },
     ...['antigravity', 'antigravity-cli', 'antigravity-ide'].map((client) => ({
-      name: 'Antigravity' as const,
+      name: 'Antigravity',
       root: path.join(home, '.gemini', client, 'brain'),
       depth: 3,
       enter: (parts: string[]) =>
@@ -99,8 +121,8 @@ export class AgentWatcher {
     this.sources = sources(home, env)
   }
 
-  async working(now = Date.now()): Promise<AgentName[]> {
-    const names = new Set<AgentName>()
+  async working(now = Date.now()): Promise<string[]> {
+    const names = new Set<string>()
     const seen = new Set<string>()
     for (const source of this.sources) await this.visit(source, [], now, names, seen)
     for (const file of this.known.keys()) if (!seen.has(file)) this.known.delete(file)
@@ -111,7 +133,7 @@ export class AgentWatcher {
     source: Source,
     parts: string[],
     now: number,
-    names: Set<AgentName>,
+    names: Set<string>,
     seen: Set<string>,
   ): Promise<void> {
     const directory = path.join(source.root, ...parts)
