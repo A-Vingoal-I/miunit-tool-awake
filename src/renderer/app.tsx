@@ -9,6 +9,7 @@ import {
   MoonStar,
   PanelTop,
   Power,
+  ScanSearch,
   Sun,
   TriangleAlert,
   X,
@@ -27,6 +28,7 @@ import {
   type Translate,
 } from '../text.ts'
 import logo from './miunit-logo.png'
+import { SleepCheck } from './check.tsx'
 import { Timeline } from './timeline.tsx'
 import { Button, cn } from './ui.tsx'
 
@@ -47,6 +49,7 @@ const icons = {
 export function App() {
   const [status, setStatus] = useState<Status | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [checking, setChecking] = useState(false)
   const page = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -134,46 +137,60 @@ export function App() {
           <X aria-hidden />
         </Button>
       </header>
-      <main className="space-y-3 px-5 pt-4">
-        {error && (
-          <p role="alert" className="text-xs text-destructive">
-            {error}
+      {checking ? (
+        <SleepCheck status={status} onBack={() => setChecking(false)} />
+      ) : (
+        <main className="space-y-3 px-5 pt-4">
+          {error && (
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+          )}
+          <fieldset aria-label="Mode" className="grid grid-cols-4 gap-2">
+            {modes.map((item) => (
+              <ModeCard
+                key={item}
+                mode={item}
+                t={t}
+                selected={mode === item}
+                onSelect={() => attempt(api.setMode(item).then(setStatus), t('saveError'))}
+              />
+            ))}
+          </fieldset>
+          <p className="text-xs leading-5 text-muted-foreground">
+            {modeText(t, mode).description}{' '}
+            {status.onBattery && (mode === 'on' || mode === 'screen') && t('batteryMore')}
           </p>
-        )}
-        <fieldset aria-label="Mode" className="grid grid-cols-4 gap-2">
-          {modes.map((item) => (
-            <ModeCard
-              key={item}
-              mode={item}
-              t={t}
-              selected={mode === item}
-              onSelect={() => attempt(api.setMode(item).then(setStatus), t('saveError'))}
-            />
-          ))}
-        </fieldset>
-        <p className="text-xs leading-5 text-muted-foreground">
-          {modeText(t, mode).description}{' '}
-          {status.onBattery && (mode === 'on' || mode === 'screen') && t('batteryMore')}
-        </p>
-        <Timeline mode={mode} t={t} />
-        {mode === 'on' && platform === 'win32' ? (
-          <Button variant="outline" onClick={() => attempt(api.lockScreen(), t('lockError'))}>
-            <LockKeyhole aria-hidden />
-            {t('lock')}
-          </Button>
-        ) : mode === 'on' && platform === 'darwin' ? (
-          <Note icon={<LockKeyhole />}>{t('lockShortcut')}</Note>
-        ) : mode === 'screen' ? (
-          <Note icon={<TriangleAlert />} warning>
-            {t('screenWarning')}
-          </Note>
-        ) : mode === 'agent' ? (
-          <Note icon={<Info />}>{t('agentsNote')}</Note>
-        ) : (
-          <Note icon={<Info />}>{t('sleepNote')}</Note>
-        )}
-        <Comparison t={t} />
-      </main>
+          <Timeline mode={mode} t={t} />
+          {mode === 'on' && platform === 'win32' ? (
+            <Button variant="outline" onClick={() => attempt(api.lockScreen(), t('lockError'))}>
+              <LockKeyhole aria-hidden />
+              {t('lock')}
+            </Button>
+          ) : mode === 'on' && platform === 'darwin' ? (
+            <Note icon={<LockKeyhole />}>{t('lockShortcut')}</Note>
+          ) : mode === 'screen' ? (
+            <Note icon={<TriangleAlert />} warning>
+              {t('screenWarning')}
+            </Note>
+          ) : mode === 'agent' ? (
+            <Note icon={<Info />}>{t('agentsNote')}</Note>
+          ) : (
+            <Note icon={<Info />}>{t('sleepNote')}</Note>
+          )}
+          <button
+            type="button"
+            className="flex w-full items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 text-left text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-accent/60"
+            onClick={() => setChecking(true)}
+          >
+            <ScanSearch aria-hidden className="size-4 shrink-0 text-accent-strong" />
+            <span className="flex-1 font-medium">{t('check_ask')}</span>
+            <span className="font-medium text-accent-strong">{t('check_open')}</span>
+            <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          </button>
+          <Comparison t={t} />
+        </main>
+      )}
       <footer className="flex items-center gap-2 px-5 py-3 text-xs text-muted-foreground">
         <span className="flex-1 whitespace-nowrap">
           {t('by')}

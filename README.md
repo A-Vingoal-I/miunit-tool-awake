@@ -19,14 +19,24 @@ installed.
 Closing the window leaves the app in the menu bar or system tray. Quitting it releases the system
 request. It never changes the system's power settings.
 
+## Sleep check
+
+`Check` on the main page answers "what is keeping this computer awake?": a one-line summary, the
+power settings that count, and every app, sound or command that holds off sleep right now. It only
+looks and never stops anything.
+
+- Mac: reads `pmset -g` and `pmset -g assertions`. No permission needed.
+- Windows: reads the settings with `powercfg /q`. The list itself (`powercfg /requests`) is shown to
+  administrators only, so Windows asks first, and only when you choose `Show full list`.
+
 ## Languages
 
 English, Simplified Chinese, French, Japanese, Spanish, Brazilian Portuguese and German. The app follows
-the system language; it can also be chosen at the bottom of the window. The texts are in `src/locales`.
+the system language; it can also be chosen at the top of the window. The texts are in `src/locales`.
 
 ## Permissions
 
-None: no administrator rights, no Accessibility access, no agent setup. Sleep is held off with the
+None to keep the computer awake: no administrator rights, no Accessibility access, no agent setup. Sleep is held off with the
 standard system request (Electron's `powerSaveBlocker`).
 
 ## How it knows that an agent is working

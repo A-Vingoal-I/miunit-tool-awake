@@ -14,9 +14,10 @@ import {
 import { execFile } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { modes, type Mode, type Status } from '../shared.ts'
+import { modes, type Mode, type Report, type Status } from '../shared.ts'
 import { appName, isLanguage, matchLanguage, modeText, statusText, translator } from '../text.ts'
 import { AgentWatcher } from './agents.ts'
+import { check as findHolders } from './check.ts'
 import { Power } from './power.ts'
 
 const checkEvery = 15_000
@@ -120,6 +121,32 @@ function setLanguage(next: Status['languageChoice']) {
   return status()
 }
 
+async function report(asAdministrator: boolean): Promise<Report> {
+  const onBattery = powerMonitor.isOnBatteryPower()
+  const { holders, ...findings } = await findHolders(asAdministrator, onBattery)
+  // Without the list from Windows, this app at least knows about itself.
+  if (findings.needsPermission && active)
+    holders.push({ name: appName, self: true, screen: mode === 'screen', reason: 'request' })
+  return {
+    ...findings,
+    onBattery,
+    holders: await Promise.all(
+      holders.map(async ({ file, ...holder }) => ({
+        ...holder,
+        name: holder.self ? appName : holder.name,
+        icon: holder.self
+          ? undefined
+          : file?.endsWith('.app')
+            ? await nativeImage.createThumbnailFromPath(file, { width: 64, height: 64 }).then(
+                (icon) => icon.toDataURL(),
+                () => undefined,
+              )
+            : undefined,
+      })),
+    ),
+  }
+}
+
 function lockScreen() {
   const root = process.env.SystemRoot
   if (process.platform !== 'win32' || !root) throw new Error('Only available on Windows')
@@ -178,6 +205,7 @@ function registerCalls() {
     if (value !== 'system' && !isLanguage(value)) throw new Error('Unknown language')
     return setLanguage(value)
   })
+  ipcMain.handle('check', (_event, asAdministrator: unknown) => report(asAdministrator === true))
   ipcMain.handle('lock-screen', lockScreen)
   ipcMain.on('fit', (_event, height: unknown) => {
     if (!window || typeof height !== 'number' || !Number.isFinite(height)) return

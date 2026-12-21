@@ -18,10 +18,33 @@ export type Status = {
   systemLanguage: Language
 }
 
+/** Something that holds off sleep right now. */
+export type Holder = {
+  name: string
+  /** This app itself. */
+  self: boolean
+  /** It keeps the screen on too, not only the computer awake. */
+  screen: boolean
+  reason: 'request' | 'audio' | 'backup' | 'command'
+  startedBy?: string
+  seconds?: number
+  icon?: string
+}
+export type Report = {
+  holders: Holder[]
+  /** Windows shows the holders to administrators only, and the user has not agreed yet. */
+  needsPermission: boolean
+  /** Idle minutes until the screen turns off and the computer sleeps. 0 is never. */
+  screenMinutes: number | null
+  sleepMinutes: number | null
+  onBattery: boolean
+}
+
 export type Api = {
   status(): Promise<Status>
   setMode(mode: Mode): Promise<Status>
   setLanguage(choice: Status['languageChoice']): Promise<Status>
+  check(asAdministrator: boolean): Promise<Report>
   lockScreen(): Promise<void>
   fit(height: number): void
   hide(): void

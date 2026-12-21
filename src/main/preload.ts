@@ -5,6 +5,7 @@ const api: Api = {
   status: () => ipcRenderer.invoke('status'),
   setMode: (mode) => ipcRenderer.invoke('set-mode', mode),
   setLanguage: (choice) => ipcRenderer.invoke('set-language', choice),
+  check: (asAdministrator) => ipcRenderer.invoke('check', asAdministrator),
   lockScreen: () => ipcRenderer.invoke('lock-screen'),
   fit: (height) => ipcRenderer.send('fit', height),
   hide: () => ipcRenderer.send('hide'),

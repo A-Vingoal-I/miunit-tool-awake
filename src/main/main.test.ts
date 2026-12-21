@@ -5,6 +5,13 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { languages, matchLanguage } from '../text.ts'
 import { AgentWatcher, quietLimit, unknownLimit } from './agents.ts'
+import {
+  parseAssertions,
+  parseMacSettings,
+  parseProcesses,
+  parseRequests,
+  parseWindowsMinutes,
+} from './check.ts'
 import { Power } from './power.ts'
 
 const claude = (type: string, content: unknown, stop_reason?: string) => ({
@@ -176,4 +183,66 @@ test('offers complete text in every language and follows the system language', (
     ),
     ['zh-Hans', 'zh-Hans', 'pt-BR', 'de', 'ja', 'en', 'en'],
   )
+})
+
+test('finds what holds off sleep on Mac and Windows', () => {
+  const processes = parseProcesses(`
+    1     0 /sbin/launchd
+   10     1 /Applications/Claude.app/Contents/MacOS/Claude
+   11    10 /Applications/Claude.app/Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper
+   12    11 /bin/zsh
+   13    12 /usr/bin/caffeinate
+   20     1 /Applications/Miunit Awake.app/Contents/MacOS/Miunit Awake
+  `)
+  const row = (pid: number, name: string, type: string, detail = 'x') =>
+    `   pid ${pid}(${name}): [0x0010] 01:00:05 ${type} named: "${detail}"  `
+  const mac = parseAssertions(
+    [
+      row(20, 'Miunit Awake', 'NoIdleSleepAssertion'),
+      row(5, 'coreaudiod', 'PreventUserIdleSystemSleep', 'com.apple.audio.context'),
+      '\tCreated for PID: 11. ',
+      row(13, 'caffeinate', 'PreventUserIdleSystemSleep'),
+      row(10, 'Claude', 'NoIdleSleepAssertion'),
+      row(10, 'Claude', 'NoDisplaySleepAssertion'),
+      row(3, 'powerd', 'PreventUserIdleSystemSleep', 'Powerd - Prevent sleep while display is on'),
+      row(4, 'WindowServer', 'UserIsActive'),
+    ].join('\n'),
+    processes,
+    20,
+  )
+  assert.deepEqual(
+    mac.map(({ name, self, screen, reason, startedBy }) => [name, self, screen, reason, startedBy]),
+    [
+      ['Miunit Awake', true, false, 'request', undefined],
+      ['Claude', false, false, 'audio', undefined],
+      ['caffeinate', false, false, 'command', 'Claude'],
+      ['Claude', false, true, 'request', undefined],
+    ],
+  )
+  assert.equal(mac[0].seconds, 3605)
+  const settings = (sleep: number, screen: number) =>
+    parseMacSettings(
+      ` disksleep  5\n sleep   ${sleep} (sleep prevented by x)\n displaysleep  ${screen}`,
+    )
+  assert.deepEqual(settings(1, 10), { screenMinutes: 10, sleepMinutes: 10 })
+  assert.deepEqual(settings(0, 10), { screenMinutes: 10, sleepMinutes: 0 })
+
+  const windows = parseRequests(
+    '\uFEFFDISPLAY:\r\n[PROCESS] \\Device\\HarddiskVolume3\\Program Files\\Chrome\\chrome.exe\r\nVideo Wake Lock\r\n\r\n' +
+      'SYSTEM:\r\n[DRIVER] Realtek High Definition Audio (HDAUDIO\\FUNC_01)\r\nAn audio stream is currently in use.\r\n' +
+      '[PROCESS] \\Device\\HarddiskVolume3\\App\\Miunit Awake.exe\r\n\r\nAWAYMODE:\r\nNone.\r\n\r\nEXECUTION:\r\nNone.\r\n\r\n' +
+      'PERFBOOST:\r\n[DRIVER] Something else\r\n',
+    'C:\\App\\Miunit Awake.exe',
+  )
+  assert.deepEqual(
+    windows.map(({ name, self, screen, reason }) => [name, self, screen, reason]),
+    [
+      ['Miunit Awake', true, false, 'request'],
+      ['chrome', false, true, 'request'],
+      ['Realtek High Definition Audio (HDAUDIO\\FUNC_01)', false, false, 'audio'],
+    ],
+  )
+  const query = '  GUID: 29f6\r\n  Max: 0xffffffff\r\n  AC: 0x00000708\r\n  DC: 0x00000000\r\n'
+  assert.equal(parseWindowsMinutes(query, false), 30)
+  assert.equal(parseWindowsMinutes(query, true), 0)
 })
