@@ -15,7 +15,7 @@ import { execFile } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { modes, type Mode, type Status } from '../shared.ts'
-import { modeText, statusText } from '../text.ts'
+import { appName, modeText, statusText } from '../text.ts'
 import { AgentWatcher } from './agents.ts'
 import { Power } from './power.ts'
 
@@ -58,7 +58,7 @@ function update() {
   if (!tray) return
   const name = `tray-${active ? 'awake' : 'idle'}${mac ? 'Template' : ''}.png`
   tray.setImage(nativeImage.createFromPath(asset(name)))
-  tray.setToolTip(`Keep Awake: ${statusText(current)}`)
+  tray.setToolTip(`${appName}: ${statusText(current)}`)
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: statusText(current), enabled: false },
@@ -70,8 +70,8 @@ function update() {
         click: () => void setMode(item),
       })),
       { type: 'separator' },
-      { label: 'Open Keep Awake', click: open },
-      { label: 'Quit Keep Awake', click: () => app.quit() },
+      { label: `Open ${appName}`, click: open },
+      { label: `Quit ${appName}`, click: () => app.quit() },
     ]),
   )
 }
@@ -131,7 +131,7 @@ function open() {
     resizable: false,
     maximizable: false,
     fullscreenable: false,
-    title: 'Keep Awake',
+    title: appName,
     icon: mac ? undefined : asset('icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -205,7 +205,7 @@ else {
       open()
     })
     .catch((error: unknown) => {
-      dialog.showErrorBox('Keep Awake could not start', String(error))
+      dialog.showErrorBox(`${appName} could not start`, String(error))
       app.exit(1)
     })
 }

@@ -13,7 +13,8 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { modes, type Api, type Mode, type Status } from '../shared.ts'
-import { modeText, statusText } from '../text.ts'
+import { appName, modeText, statusText } from '../text.ts'
+import logo from './miunit-logo.png'
 import { Timeline } from './timeline.tsx'
 import { Button, cn } from './ui.tsx'
 
@@ -59,14 +60,12 @@ export function App() {
   return (
     <div ref={page}>
       <header className="drag flex items-center gap-3 border-b border-border bg-muted/40 px-5 py-4">
-        <span
-          aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"
-        >
-          <Coffee className="size-[18px]" />
-        </span>
+        <img src={logo} alt="Miunit" draggable={false} className="size-11 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-base leading-6 font-semibold">Keep this computer awake</h1>
+          <h1 className="flex items-center gap-2 text-base leading-6 font-semibold">
+            <Coffee aria-hidden className="size-[18px] shrink-0 text-accent" />
+            {appName}
+          </h1>
           <p className="flex flex-wrap items-center gap-x-3 text-[0.8rem] text-muted-foreground">
             <span aria-live="polite" className="inline-flex items-center gap-1.5">
               <span
@@ -137,8 +136,8 @@ export function App() {
         ) : mode === 'agent' ? (
           <Note icon={<Info />}>
             Works best with Claude Code, Codex and Antigravity. Other agents may not be detected
-            reliably, so choose Always for them. Keep Awake only reads session files on this
-            computer and sends nothing anywhere.
+            reliably, so choose Always for them. {appName} only reads session files on this computer
+            and sends nothing anywhere.
           </Note>
         ) : (
           <Note icon={<Info />}>{sleepNote}</Note>
@@ -150,9 +149,18 @@ export function App() {
           Closing this window keeps it running in the{' '}
           {platform === 'darwin' ? 'menu bar' : 'system tray'}.
         </span>
-        <Button variant="link" className="text-xs" onClick={api.openWebsite}>
-          By Miunit
-        </Button>
+        <span>
+          By
+          <Button
+            variant="link"
+            className="text-xs underline"
+            aria-label="Miunit website"
+            title="miunit.com"
+            onClick={api.openWebsite}
+          >
+            Miunit
+          </Button>
+        </span>
         <Button variant="outline" className="text-xs" onClick={api.quit}>
           Quit
         </Button>
@@ -221,7 +229,7 @@ function Comparison() {
         <ChevronRight aria-hidden className="size-4 text-muted-foreground group-open:rotate-90" />
         {title}
         <span className="ml-auto font-normal text-muted-foreground">
-          Only while Keep Awake is running
+          Only while {appName} is running
         </span>
       </summary>
       <table
@@ -252,7 +260,7 @@ function Comparison() {
         </tbody>
       </table>
       <p className="mb-3 leading-5 text-muted-foreground">
-        {sleepNote} Quit Keep Awake and your computer goes back to its own settings.
+        {sleepNote} Quit {appName} and your computer goes back to its own settings.
       </p>
     </details>
   )
