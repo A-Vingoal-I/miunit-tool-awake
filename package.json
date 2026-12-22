@@ -13,11 +13,15 @@
     "build": "node scripts/build.mjs && vite build",
     "start": "npm run build && electron .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"scripts/*.test.mjs\"",
     "format": "prettier --write .",
     "icons": "electron scripts/icons.cjs",
     "dist:mac": "npm run build && electron-builder --config electron-builder.config.cjs --mac --publish never",
-    "dist:win": "npm run build && electron-builder --config electron-builder.config.cjs --win --publish never"
+    "dist:win": "npm run build && electron-builder --config electron-builder.config.cjs --win --publish never",
+    "release:mac": "node scripts/release.mjs mac",
+    "release:win": "node scripts/release.mjs win",
+    "publish:mac": "node scripts/publish.mjs mac",
+    "publish:win": "node scripts/publish.mjs win"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.2",

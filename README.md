@@ -4,9 +4,6 @@ A small Mac and Windows app that keeps the computer awake while AI agents work. 
 Awake feature of [Miunit](https://miunit.com) as a tool of its own; Miunit does not need to be
 installed.
 
-> **Windows is not tested yet.** The app is built for Mac and Windows, but so far it has only been run on
-> a Mac.
-
 ## Modes
 
 | Mode                        | Best for                              | What it does                                                                 |
@@ -78,9 +75,28 @@ npm run dist:win   # release/*.exe installer on Windows, a zip to unpack and run
 npm run icons      # redraw the menu bar and tray icons
 ```
 
-Without a certificate the builds are for local use: macOS and Windows warn when someone else opens
-them. Set `CSC_LINK`/`CSC_KEY_PASSWORD` or `CSC_NAME`, and for notarization `APPLE_API_KEY`,
-`APPLE_API_KEY_ID` and `APPLE_API_ISSUER`, before `npm run dist:mac`.
+Without a certificate these builds are for local use: macOS and Windows warn when someone else opens
+them.
+
+### Releases
+
+Each platform is built, signed and uploaded on its own system, from committed code:
+
+```bash
+npm run release:mac                # tests, builds, signs, notarizes and checks the installers
+npm run publish:mac -- --dry-run   # checks and lists what would be uploaded
+npm run publish:mac                # uploads them and checks the files online
+```
+
+`release:win` and `publish:win` do the same on Windows. Raise the version in `package.json` first: a
+published version is never replaced. The credentials are read from files outside this repository, in
+`~/.miunit-release`:
+
+- `mac.env`: `MIUNIT_MAC_SIGN_IDENTITY`, `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` and,
+  for a separate signing keychain, `MIUNIT_MAC_SIGN_KEYCHAIN`
+- `win.env`: `MIUNIT_WINDOWS_SIGNTOOL`, `MIUNIT_WINDOWS_SIGNING_DLIB`,
+  `MIUNIT_WINDOWS_SIGNING_METADATA`, and the Azure sign-in unless `az login` was used
+- `r2.env`: `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
 
 ## License
 
