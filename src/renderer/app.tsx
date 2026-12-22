@@ -71,7 +71,10 @@ export function App() {
     observer.observe(content.current!)
     return () => observer.disconnect()
   }, [!status])
-  useEffect(() => scroller.current?.scrollTo(0, 0), [checking])
+  // In braces: scrollTo returns a promise, and React would call a returned value as a cleanup.
+  useEffect(() => {
+    void scroller.current?.scrollTo(0, 0)
+  }, [checking])
 
   useEffect(() => {
     if (status) document.documentElement.lang = status.language
