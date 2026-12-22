@@ -16,6 +16,7 @@ module.exports = {
     ...(signed ? { hardenedRuntime: true } : { identity: '-', hardenedRuntime: false }),
   },
   win: {
+    icon: 'assets/icon.ico',
     // The installer needs Windows, or a Mac with Rosetta. A Mac builds a zip to unpack and run.
     target: [{ target: process.platform === 'win32' ? 'nsis' : 'zip', arch: ['x64'] }],
     artifactName: 'Miunit-Awake-${version}-windows-${arch}.${ext}',

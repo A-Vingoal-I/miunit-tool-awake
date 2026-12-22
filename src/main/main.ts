@@ -176,7 +176,7 @@ function open() {
     maximizable: false,
     fullscreenable: false,
     title: appName,
-    icon: mac ? undefined : asset('icon.png'),
+    icon: mac ? undefined : asset('icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
