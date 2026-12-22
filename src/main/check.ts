@@ -169,12 +169,17 @@ export function parseWindowsMinutes(output: string, onBattery: boolean) {
   return seconds ? Math.max(1, Math.round(seconds / 60)) : 0
 }
 
-/** Reads `powercfg /requests`. Headings may be translated, so sections go by their order. */
+/**
+ * Reads `powercfg /requests`. Headings may be translated, so sections go by their order. Fails when
+ * sections are missing: an empty list would wrongly say that nothing prevents sleep.
+ */
 export function parseRequests(output: string, selfFile: string): Found[] {
   const found: Found[] = []
   let section = -1 // display, system, away mode, execution; later ones do not hold off sleep
+  let afterBlank = true // a reason may end with a colon too, but only a heading follows a blank line
   for (const line of output.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    if (/^[^\s[].*:\s*$/.test(line)) section++
+    if (afterBlank && /^[^\s[].*[:：]\s*$/.test(line)) section++
+    afterBlank = !line.trim()
     const match = /^\[[^\]]+\]\s+(.+?)\s*$/.exec(line)
     if (!match || section < 0 || section > 3) continue
     const file = match[1]
@@ -188,6 +193,7 @@ export function parseRequests(output: string, selfFile: string): Found[] {
       reason: audio ? 'audio' : 'request',
     })
   }
+  if (section < 3) throw new Error('Could not read the list of power requests')
   return merge(found)
 }
 

@@ -259,6 +259,28 @@ test('finds what holds off sleep on Mac and Windows', () => {
       ['Realtek High Definition Audio (HDAUDIO\\FUNC_01)', false, false, 'audio'],
     ],
   )
+  // Translated headings, one with a full-width colon, and a reason that ends like a heading.
+  const translated = parseRequests(
+    '显示：\r\n[PROCESS] \\Device\\HarddiskVolume3\\chrome.exe\r\n原因：\r\n\r\n系统:\r\n' +
+      '[PROCESS] \\Device\\HarddiskVolume3\\backup.exe\r\n\r\n离开模式：\r\n无。\r\n\r\n执行：\r\n无。\r\n',
+    'C:\\App\\Miunit Awake.exe',
+  )
+  assert.deepEqual(
+    translated.map(({ name, screen }) => [name, screen]),
+    [
+      ['chrome', true],
+      ['backup', false],
+    ],
+  )
+  for (const unreadable of [
+    '',
+    'Access denied.\r\n',
+    'DISPLAY:\r\nNone.\r\n\r\nSYSTEM:\r\nNone.\r\n',
+  ])
+    assert.throws(
+      () => parseRequests(unreadable, 'x.exe'),
+      'an unknown answer is not an empty list',
+    )
   const query = '  GUID: 29f6\r\n  Max: 0xffffffff\r\n  AC: 0x00000708\r\n  DC: 0x00000000\r\n'
   assert.equal(parseWindowsMinutes(query, false), 30)
   assert.equal(parseWindowsMinutes(query, true), 0)
