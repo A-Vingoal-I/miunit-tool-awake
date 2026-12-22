@@ -19,6 +19,7 @@
   "status_refused": "{name} · Das System hat die Anfrage abgelehnt",
   "battery": "Im Batteriebetrieb",
   "batteryMore": "Verbraucht mehr Strom.",
+  "batteryLimit": "Im Batteriebetrieb kann Windows den Computer trotzdem schlafen legen. Schließe ihn für lange Aufgaben ans Netzteil an.",
   "close": "Fenster schließen und weiterlaufen lassen",
   "open": "{app} öffnen",
   "quit": "Vollständig beenden",

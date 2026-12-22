@@ -19,6 +19,7 @@
   "status_refused": "{name} · demande refusée par le système",
   "battery": "Sur batterie",
   "batteryMore": "Consomme plus de batterie.",
+  "batteryLimit": "Sur batterie, Windows peut quand même mettre l’ordinateur en veille. Branchez-le pour les longues tâches.",
   "close": "Fermer la fenêtre et garder actif",
   "open": "Ouvrir {app}",
   "quit": "Quitter complètement",

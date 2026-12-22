@@ -19,6 +19,7 @@
   "status_refused": "{name} · el sistema rechazó la solicitud",
   "battery": "Con batería",
   "batteryMore": "Consume más batería.",
+  "batteryLimit": "Con batería, Windows aún puede suspender el equipo. Conéctalo a la corriente para tareas largas.",
   "close": "Cerrar la ventana y seguir en ejecución",
   "open": "Abrir {app}",
   "quit": "Salir por completo",

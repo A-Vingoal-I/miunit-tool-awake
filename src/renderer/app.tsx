@@ -159,7 +159,8 @@ export function App() {
           </fieldset>
           <p className="text-xs leading-5 text-muted-foreground">
             {modeText(t, mode).description}{' '}
-            {status.onBattery && (mode === 'on' || mode === 'screen') && t('batteryMore')}
+            {status.onBattery && (mode === 'on' || mode === 'screen') && t('batteryMore')}{' '}
+            {status.onBattery && mode !== 'off' && platform === 'win32' && t('batteryLimit')}
           </p>
           <Timeline mode={mode} t={t} />
           {mode === 'on' && platform === 'win32' ? (

@@ -19,6 +19,7 @@
   "status_refused": "{name} · the system did not accept the request",
   "battery": "On battery power",
   "batteryMore": "Uses more battery.",
+  "batteryLimit": "On battery, Windows may still put the computer to sleep. Plug it in for long tasks.",
   "close": "Close window and keep running",
   "open": "Open {app}",
   "quit": "Quit completely",

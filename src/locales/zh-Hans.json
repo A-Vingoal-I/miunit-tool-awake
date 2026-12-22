@@ -19,6 +19,7 @@
   "status_refused": "{name} · 系统未接受请求",
   "battery": "正在使用电池",
   "batteryMore": "耗电量会增加。",
+  "batteryLimit": "使用电池时，Windows 仍可能让电脑休眠。长时间任务请接通电源。",
   "close": "关闭窗口并继续运行",
   "open": "打开 {app}",
   "quit": "完全退出",
