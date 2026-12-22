@@ -51,19 +51,27 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const page = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const remove = api.onStatus(setStatus)
     void api.status().then(setStatus)
     return remove
   }, [])
-  // The window is as tall as its content.
+  // The window is as tall as its content. On a screen too small for that, only the middle scrolls.
   useEffect(() => {
     if (!status) return
-    const observer = new ResizeObserver(() => api.fit(page.current!.offsetHeight))
-    observer.observe(page.current!)
+    const height = (element: HTMLElement | null) => element!.getBoundingClientRect().height
+    const observer = new ResizeObserver(() => {
+      const bars = height(page.current) - height(scroller.current)
+      api.fit(Math.ceil(bars + height(content.current)))
+    })
+    observer.observe(scroller.current!)
+    observer.observe(content.current!)
     return () => observer.disconnect()
   }, [!status])
+  useEffect(() => scroller.current?.scrollTo(0, 0), [checking])
 
   useEffect(() => {
     if (status) document.documentElement.lang = status.language
@@ -77,8 +85,8 @@ export function App() {
   const { mode, platform } = status
   const t = translator(status.language)
   return (
-    <div ref={page}>
-      <header className="drag flex items-center gap-3 border-b border-border bg-muted/40 px-5 py-4">
+    <div ref={page} className="flex h-screen flex-col">
+      <header className="drag flex shrink-0 items-center gap-3 border-b border-border bg-muted/40 px-5 py-4">
         <img src={logo} alt="Miunit" draggable={false} className="size-11 shrink-0" />
         <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 text-base leading-6 font-semibold">
@@ -137,62 +145,66 @@ export function App() {
           <X aria-hidden />
         </Button>
       </header>
-      {checking ? (
-        <SleepCheck status={status} onBack={() => setChecking(false)} />
-      ) : (
-        <main className="space-y-3 px-5 pt-4">
-          {error && (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
-            </p>
-          )}
-          <fieldset aria-label="Mode" className="grid grid-cols-4 gap-2">
-            {modes.map((item) => (
-              <ModeCard
-                key={item}
-                mode={item}
-                t={t}
-                selected={mode === item}
-                onSelect={() => attempt(api.setMode(item).then(setStatus), t('saveError'))}
-              />
-            ))}
-          </fieldset>
-          <p className="text-xs leading-5 text-muted-foreground">
-            {modeText(t, mode).description}{' '}
-            {status.onBattery && (mode === 'on' || mode === 'screen') && t('batteryMore')}{' '}
-            {status.onBattery && mode !== 'off' && platform === 'win32' && t('batteryLimit')}
-          </p>
-          <Timeline mode={mode} t={t} />
-          {mode === 'on' && platform === 'win32' ? (
-            <Button variant="outline" onClick={() => attempt(api.lockScreen(), t('lockError'))}>
-              <LockKeyhole aria-hidden />
-              {t('lock')}
-            </Button>
-          ) : mode === 'on' && platform === 'darwin' ? (
-            <Note icon={<LockKeyhole />}>{t('lockShortcut')}</Note>
-          ) : mode === 'screen' ? (
-            <Note icon={<TriangleAlert />} warning>
-              {t('screenWarning')}
-            </Note>
-          ) : mode === 'agent' ? (
-            <Note icon={<Info />}>{t('agentsNote')}</Note>
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={content} className="flow-root">
+          {checking ? (
+            <SleepCheck status={status} onBack={() => setChecking(false)} />
           ) : (
-            <Note icon={<Info />}>{t('sleepNote')}</Note>
+            <main className="space-y-3 px-5 pt-4">
+              {error && (
+                <p role="alert" className="text-xs text-destructive">
+                  {error}
+                </p>
+              )}
+              <fieldset aria-label="Mode" className="grid grid-cols-4 gap-2">
+                {modes.map((item) => (
+                  <ModeCard
+                    key={item}
+                    mode={item}
+                    t={t}
+                    selected={mode === item}
+                    onSelect={() => attempt(api.setMode(item).then(setStatus), t('saveError'))}
+                  />
+                ))}
+              </fieldset>
+              <p className="text-xs leading-5 text-muted-foreground">
+                {modeText(t, mode).description}{' '}
+                {status.onBattery && (mode === 'on' || mode === 'screen') && t('batteryMore')}{' '}
+                {status.onBattery && mode !== 'off' && platform === 'win32' && t('batteryLimit')}
+              </p>
+              <Timeline mode={mode} t={t} />
+              {mode === 'on' && platform === 'win32' ? (
+                <Button variant="outline" onClick={() => attempt(api.lockScreen(), t('lockError'))}>
+                  <LockKeyhole aria-hidden />
+                  {t('lock')}
+                </Button>
+              ) : mode === 'on' && platform === 'darwin' ? (
+                <Note icon={<LockKeyhole />}>{t('lockShortcut')}</Note>
+              ) : mode === 'screen' ? (
+                <Note icon={<TriangleAlert />} warning>
+                  {t('screenWarning')}
+                </Note>
+              ) : mode === 'agent' ? (
+                <Note icon={<Info />}>{t('agentsNote')}</Note>
+              ) : (
+                <Note icon={<Info />}>{t('sleepNote')}</Note>
+              )}
+              <button
+                type="button"
+                className="flex w-full items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 text-left text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-accent/60"
+                onClick={() => setChecking(true)}
+              >
+                <ScanSearch aria-hidden className="size-4 shrink-0 text-accent-strong" />
+                <span className="flex-1 font-medium">{t('check_ask')}</span>
+                <span className="font-medium text-accent-strong">{t('check_open')}</span>
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              </button>
+              <Comparison t={t} />
+            </main>
           )}
-          <button
-            type="button"
-            className="flex w-full items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 text-left text-xs outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-accent/60"
-            onClick={() => setChecking(true)}
-          >
-            <ScanSearch aria-hidden className="size-4 shrink-0 text-accent-strong" />
-            <span className="flex-1 font-medium">{t('check_ask')}</span>
-            <span className="font-medium text-accent-strong">{t('check_open')}</span>
-            <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          </button>
-          <Comparison t={t} />
-        </main>
-      )}
-      <footer className="flex items-center gap-2 px-5 py-3 text-xs text-muted-foreground">
+        </div>
+      </div>
+      <footer className="mx-5 flex shrink-0 items-center gap-2 border-t border-border py-3 text-xs text-muted-foreground">
         <span className="flex-1 whitespace-nowrap">
           {t('by')}
           <Button
@@ -276,7 +288,7 @@ const rows: [Key, boolean, boolean, boolean][] = [
 function Comparison({ t }: { t: Translate }) {
   const title = t('tableTitle')
   return (
-    <details className="group border-y border-border text-xs">
+    <details className="group border-t border-border text-xs">
       <summary className="flex list-none items-center gap-1.5 rounded-sm py-3 font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
         <ChevronRight aria-hidden className="size-4 text-muted-foreground group-open:rotate-90" />
         {title}

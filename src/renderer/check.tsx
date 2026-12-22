@@ -162,7 +162,7 @@ export function SleepCheck({ status, onBack }: { status: Status; onBack(): void 
               </ul>
             </section>
           )}
-          <p className="flex gap-2 border-b border-border pb-3 text-xs leading-5 text-muted-foreground">
+          <p className="flex gap-2 pb-3 text-xs leading-5 text-muted-foreground">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-strong" />
             {t('check_note')}
           </p>
